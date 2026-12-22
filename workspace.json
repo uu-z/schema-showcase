@@ -1,0 +1,4 @@
+{
+  "version": 1,
+  "projects": ["projects/economics/project.json", "projects/networking/project.json"]
+}

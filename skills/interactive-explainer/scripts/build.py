@@ -14,6 +14,21 @@ HEIGHT = {"server": 72, "building": 104, "box": 36, "tile": 8, "wall": 56, "devi
 SLOT = '<script id="course-data" type="application/json">__COURSE_JSON__</script>'
 
 
+def player_template(template, schema):
+    """Bundle trusted player modules; the distributed HTML needs no module fetches."""
+    tpl = Path(template).read_text(encoding="utf-8")
+    if "__PLAYER_BUNDLE__" not in tpl:
+        return tpl  # A previously bundled version-1 template remains usable.
+    order = ["kernel", "validation", "scene", "visual-cards", "visual-bars",
+             "visual-code", "visual-chart", "visual-quote", "visual-quiz",
+             "ui", "loader", "bootstrap"]
+    bundle = "\n".join((ROOT / "player" / f"{name}.js").read_text(encoding="utf-8")
+                       for name in order)
+    contract = json.dumps(schema, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    bundle = bundle.replace("__COURSE_SCHEMA__", contract)
+    return tpl.replace("__PLAYER_BUNDLE__", bundle)
+
+
 def check_schema(v, s, root, path, errs):
     """Minimal JSON Schema validator for the keywords course.schema.json uses."""
     if "$ref" in s:
@@ -160,17 +175,26 @@ def check_meaning(course, errs, warns):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("course")
+    ap.add_argument("course", nargs="?")
     ap.add_argument("-o", "--out")
     ap.add_argument("--check", action="store_true", help="validate only")
+    ap.add_argument("--player", action="store_true", help="build a reusable HTML that loads JSON dynamically")
     ap.add_argument("--template", default=str(ROOT / "assets/template.html"))
     ap.add_argument("--schema", default=str(ROOT / "assets/course.schema.json"))
     a = ap.parse_args()
+    schema = json.loads(Path(a.schema).read_text(encoding="utf-8"))
+    if a.player:
+        if not a.out or a.course or a.check:
+            ap.error("--player requires -o and no course or --check")
+        Path(a.out).write_text(player_template(a.template, schema), encoding="utf-8")
+        print(f"wrote reusable player {a.out}")
+        return
+    if not a.course:
+        ap.error("provide a course, or use --player -o player.html")
     try:
         course = json.loads(Path(a.course).read_text(encoding="utf-8"))
     except json.JSONDecodeError as e:
         sys.exit(f"INVALID JSON: {e}")
-    schema = json.loads(Path(a.schema).read_text(encoding="utf-8"))
     errs, warns = [], []
     check_schema(course, schema, schema, "course", errs)
     if not errs:
@@ -189,7 +213,7 @@ def main():
         return
     if not a.out:
         sys.exit("pass -o out.html (or --check)")
-    tpl = Path(a.template).read_text(encoding="utf-8")
+    tpl = player_template(a.template, schema)
     if SLOT not in tpl:
         sys.exit("template has no course-data slot")
     data = json.dumps(course, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")

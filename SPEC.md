@@ -71,3 +71,13 @@ A step with `visual` shows it instead of the scene. A lesson without a `scene` n
 - A player must render any document valid under version 1 and ignore nothing silently: unknown properties are invalid.
 - Additions that keep existing documents valid (a new node kind, token or visual type) stay in version 1. Anything that changes the meaning of an existing field increments `version`.
 - Reader progress is stored by the player in the browser under `meta.id`, so keep the id stable across rebuilds of the same course.
+
+## Player packaging and dynamic input
+
+The protocol is independent of the delivery mode. An embedded HTML contains a validated document in its `course-data` script. A reusable HTML contains the same player modules and schema but loads documents at runtime: local JSON files work offline; `?course=relative/path.json` and `Explainer.loadURL(path)` load same-origin HTTP JSON. Cross-origin URLs and non-HTTP schemes are rejected. Serving external JSON requires HTTP; opening the HTML as a local file supports local file selection instead.
+
+Dynamic documents pass schema and semantic validation before replacing the active session. Invalid input leaves the current artifact intact and shows an error. Switching destroys the old session's keyboard/hash listeners and starts an isolated session keyed by the new `meta.id`. Use distinct ids across unrelated projects.
+
+The microkernel provides `define(name, factory)`, `create(name, context)`, `mount(data)` and `destroy()`. Scene, interface, validation, loader and each built-in visual are separately registered trusted modules. Registration is a developer extension point, not permission for a JSON document to execute code or load plugins. Adding a protocol capability still requires synchronized schema, Python/runtime validators, rendering and documentation updates.
+
+The monorepo exposes these sources under `packages/`, and `workspace.json` lists `projects/*/project.json` configurations. A workspace build emits one shared player, one JSON per project and a `projects.json` index; embedded offline copies are optional. Player improvements apply to all projects on their next shared-player deployment or offline rebuild, without changing project JSON.

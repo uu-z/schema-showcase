@@ -5,13 +5,17 @@ description: Turn any source material (article, doc, notes, transcript, PDF, cod
 
 # Interactive explainer
 
-Compile content into a course JSON (`assets/course.schema.json`), then build it into one HTML file with `assets/template.html`. The template is fixed: never edit it per course, all variation lives in the JSON. That is what keeps output consistent and lets a course be re-rendered later.
+Compile content into a course JSON (`assets/course.schema.json`), then build it into one HTML file with `assets/template.html` and the trusted modules in `player/`. The player is generic: never edit it per course, all variation lives in the JSON. That is what keeps output consistent and lets a course be re-rendered later.
+
+This is a general-purpose knowledge translator, not a course-specific generator. The protocol's course/module/lesson names are containers for any subject. Read `references/compilation-contract.md` before translating: it defines input handling, source fidelity, visual selection and the hand-off. Do not introduce subject-specific fields or edit the installed schema to make one source pass.
+
+For a shared multi-project base or dynamic JSON loading, read `references/player-architecture.md`. Prefer one reusable player plus separate JSON files when publishing multiple knowledge artifacts; retain embedded HTML as the offline distribution option.
 
 ## Workflow
 
-1. Work in a scratch folder, `WORK` (for example `/tmp/explainer`). Run the script from this skill's folder; if that folder is read-only or scripts cannot run in place, copy the whole skill folder into `WORK` first.
-2. Read the whole source. Write `WORK/course.json` following the authoring rules below. `assets/example.course.json` is a complete working course to imitate; `assets/course.schema.json` is the contract, with a description on every field.
-3. Build: `python3 scripts/build.py WORK/course.json -o WORK/out.html` (Python 3, standard library only). It validates first and lists every problem with its path (`modules[0].lessons[1].steps[3].focus: ...`). Fix the JSON and rerun until it prints `valid`. Read warnings too.
+1. Use a fresh scratch folder, `WORK`, for each compilation so repeated uses cannot overwrite earlier output. Resolve `SKILL_ROOT` to this installed skill's directory; if scripts cannot run there, copy the whole skill into `WORK/skill` and use that as `SKILL_ROOT`.
+2. Read the whole source and map its claims and mechanisms before writing `WORK/course.json` following the authoring rules below. `assets/example.course.json` is a working structural example, not content to reuse for unrelated subjects; `assets/course.schema.json` is the contract, with a description on every field.
+3. Build: `python3 "$SKILL_ROOT/scripts/build.py" "$WORK/course.json" -o "$WORK/out.html"` (Python 3, standard library only). It validates first and lists every problem with its path (`modules[0].lessons[1].steps[3].focus: ...`). Fix the JSON and rerun until it prints `valid`. Read warnings too; remove ignored scene fields on visual steps and check unconnected flows rather than treating validation as proof of a good explanation.
 4. Look at it: open `out.html` in a browser, step through at least one scene lesson and screenshot it. The validator catches broken references and collisions, not a diagram that fails to tell the story.
 5. Deliver `out.html` and `course.json` as files, named after the course id. The HTML works offline from a double-click.
 
