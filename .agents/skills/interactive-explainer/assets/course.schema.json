@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "interactive-explainer/course.schema.json",
+  "title": "Interactive explainer course",
+  "description": "A course of modules > lessons > steps. Each lesson owns one isometric scene; each step tells the scene what to show, or swaps in a card/chart/code/quote/quiz visual.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["meta", "modules"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "lang"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id", "description": "Slug; also the key reader progress is stored under." },
+        "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 300 },
+        "lang": { "type": "string", "description": "Language of the content, e.g. en, zh. Interface labels exist for en and zh; others fall back to en." },
+        "icon": { "type": "string", "maxLength": 4, "description": "One emoji shown beside the title." },
+        "accent": { "$ref": "#/$defs/color" },
+        "author": { "type": "string", "maxLength": 40 },
+        "authorUrl": { "type": "string", "pattern": "^https?://" }
+      }
+    },
+    "modules": {
+      "type": "array", "minItems": 1, "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "lessons"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 28 },
+          "color": { "$ref": "#/$defs/color" },
+          "lessons": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "#/$defs/lesson" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 40 },
+    "color": { "enum": ["ink", "gray", "green", "blue", "purple", "orange", "red", "yellow", "teal", "pink", "paper"] },
+    "tone": { "enum": ["ok", "warn", "bad"] },
+    "token": { "enum": ["msg", "lock", "key", "coin", "doc", "alert", "dot"], "description": "msg = readable message, lock = protected message, key, coin = money/value, doc = file, alert = attack/error, dot = generic signal." },
+    "lesson": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "summary", "steps"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id", "description": "Unique across the whole course; used in the page link." },
+        "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "summary": { "type": "string", "maxLength": 160, "description": "One or two sentences under the title." },
+        "minutes": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "level": { "type": "string", "maxLength": 14 },
+        "scene": { "$ref": "#/$defs/scene" },
+        "steps": { "type": "array", "minItems": 3, "maxItems": 12, "items": { "$ref": "#/$defs/step" } }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodes"],
+      "properties": {
+        "nodes": {
+          "type": "array", "minItems": 2, "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "x", "y"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "kind": { "enum": ["person", "device", "server", "database", "cloud", "building", "box", "tile", "doc", "wall"], "description": "person = actor; device = screen/phone/app; server = machine/service; database = stored data; cloud = network/third party; building = organisation; box = generic thing; tile = flat platform for an abstract idea (pair with icon); doc = file/record; wall = barrier/filter." },
+              "label": { "type": "string", "maxLength": 18 },
+              "x": { "type": "integer", "minimum": 0, "maximum": 16, "description": "Grid column; +x runs toward the lower right." },
+              "y": { "type": "integer", "minimum": 0, "maximum": 16, "description": "Grid row; +y runs toward the lower left." },
+              "color": { "$ref": "#/$defs/color" },
+              "icon": { "type": "string", "maxLength": 4, "description": "One emoji drawn on top; best on box and tile." }
+            }
+          }
+        },
+        "edges": {
+          "type": "array", "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "to"],
+            "properties": {
+              "from": { "$ref": "#/$defs/id" },
+              "to": { "$ref": "#/$defs/id" },
+              "label": { "type": "string", "maxLength": 16 },
+              "via": { "enum": ["x", "y", "straight"], "description": "Corner of the L-shaped route: x (default) travels along x first, y travels along y first, straight draws a diagonal." },
+              "dashed": { "type": "boolean" },
+              "arrow": { "type": "boolean" }
+            }
+          }
+        },
+        "legend": {
+          "type": "array", "maxItems": 6,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["token", "label"],
+            "properties": { "token": { "$ref": "#/$defs/token" }, "color": { "$ref": "#/$defs/color" }, "label": { "type": "string", "maxLength": 24 } }
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["short", "title", "body"],
+      "properties": {
+        "short": { "type": "string", "minLength": 1, "maxLength": 14, "description": "One or two words for the timeline and the Next button." },
+        "title": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "tag": { "type": "string", "maxLength": 12, "description": "Small label such as SETUP, PROBLEM, FIX, RECAP." },
+        "body": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "string", "minLength": 1, "maxLength": 420 }, "description": "Paragraphs. Inline **bold**, *italic*, `code` and [links](https://…) only." },
+        "teaches": { "type": "string", "maxLength": 60, "description": "A takeaway; listed under You'll learn and ticked when this step is reached." },
+        "show": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Node ids visible in this step. Omit to show every node. An edge shows when both its ends do." },
+        "focus": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Node ids to keep bright; all others dim." },
+        "flows": {
+          "type": "array", "maxItems": 5,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["path"],
+            "properties": {
+              "path": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "$ref": "#/$defs/id" }, "description": "Node ids the token travels through, in order. It follows the edge between each pair." },
+              "token": { "$ref": "#/$defs/token" },
+              "color": { "$ref": "#/$defs/color" },
+              "count": { "type": "integer", "minimum": 1, "maximum": 5 },
+              "speed": { "enum": ["slow", "normal", "fast"] }
+            }
+          }
+        },
+        "badges": { "type": "object", "additionalProperties": { "type": "string", "maxLength": 22 }, "description": "Node id → short speech-bubble text above that node." },
+        "marks": { "type": "object", "additionalProperties": { "$ref": "#/$defs/tone" }, "description": "Node id → ok / warn / bad status dot." },
+        "stats": {
+          "type": "array", "maxItems": 3,
+          "items": { "type": "object", "additionalProperties": false, "required": ["label", "value"],
+            "properties": { "label": { "type": "string", "maxLength": 22 }, "value": { "type": "string", "maxLength": 16 }, "tone": { "$ref": "#/$defs/tone" } } }
+        },
+        "visual": { "$ref": "#/$defs/visual", "description": "Replaces the scene for this step. Required on every step of a lesson without a scene." }
+      }
+    },
+    "visual": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["type", "items"],
+          "properties": { "type": { "const": "cards" },
+            "items": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "type": "object", "additionalProperties": false, "required": ["title"],
+              "properties": { "title": { "type": "string", "maxLength": 28 }, "text": { "type": "string", "maxLength": 120 }, "icon": { "type": "string", "maxLength": 4 }, "tone": { "$ref": "#/$defs/tone" } } } } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "items"],
+          "properties": { "type": { "const": "bars" }, "unit": { "type": "string", "maxLength": 8 },
+            "items": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "type": "object", "additionalProperties": false, "required": ["label", "value"],
+              "properties": { "label": { "type": "string", "maxLength": 22 }, "value": { "type": "number", "minimum": 0 }, "display": { "type": "string", "maxLength": 14, "description": "Text shown instead of value + unit." }, "tone": { "$ref": "#/$defs/tone" } } } } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "code"],
+          "properties": { "type": { "const": "code" }, "code": { "type": "string", "maxLength": 1200, "description": "At most ~16 lines of ~70 characters." }, "highlight": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "description": "1-based line numbers." } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "text"],
+          "properties": { "type": { "const": "quote" }, "text": { "type": "string", "maxLength": 140 }, "by": { "type": "string", "maxLength": 40 } } },
+        { "type": "object", "additionalProperties": false, "required": ["type", "question", "options", "answer"],
+          "properties": { "type": { "const": "quiz" }, "question": { "type": "string", "maxLength": 140 },
+            "options": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "string", "maxLength": 80 } },
+            "answer": { "type": "integer", "minimum": 0, "description": "0-based index of the correct option." }, "explain": { "type": "string", "maxLength": 200 } } }
+      ]
+    }
+  }
+}
