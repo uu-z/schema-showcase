@@ -4,6 +4,26 @@
 
 Grow from 2 small samples to a library of 12 projects, with one deep, complete finance course as the flagship. Every gap an example exposes is fixed in the shared kernel and protocol, never in a subject-specific way. One `player.html` plays everything.
 
+## Local domain library (the foundation of everything below)
+
+Everyone who installs the skill gets one local folder. The skill compiles content into it, and the base HTML in that folder shows every domain found there.
+
+```text
+~/explainer/                 (override with EXPLAINER_HOME)
+  player.html                the shared base, replaced on skill upgrade
+  domains/
+    finance.json             one file per domain, written by the skill
+    economics.json
+    ...
+    index.js                 generated list of domains
+    finance.js               generated loadable copy of finance.json
+```
+
+- Double-click `player.html`: it loads the list automatically, opens the library grid, and switches domains without a reload. No server, no file picker.
+- Compiling new content = the skill validates it, writes `domains/<id>.json` and refreshes the generated files. It then appears in the library on next open.
+- Dropping a JSON someone shared into `domains/` and running one sync command adds it too; invalid files are reported and skipped, never shown broken.
+- The 12 projects in this repo ship as the starter content of that folder.
+
 ## What you will see
 
 - One page opens to a library: a grid of all projects (title, domain, lesson count, your progress). Click one to play it, one control to come back. No extra buttons.
@@ -45,7 +65,7 @@ Each project keeps its source text next to its compiled JSON, so the compile ste
 
 All added as optional features, so existing courses keep building (protocol version stays 1).
 
-- Library home: the player reads the project index and shows the grid; progress per project.
+- Library home: the player reads the local domain list and shows the grid; progress per domain; last opened domain is remembered.
 - `table` visual: headers, rows, highlighted rows or cells (financial statements, comparisons).
 - `formula` visual: a formula with named variables and a worked substitution.
 - `calc` visual: 1 to 3 sliders bound to a declared formula, result and optional curve update live (compound interest, bond price vs rate, mortgage payment, Bayes). Formulas are a small safe expression language, not JavaScript.
@@ -54,11 +74,11 @@ All added as optional features, so existing courses keep building (protocol vers
 - `chart` upgrades: real axis units and tick labels, bar and area series, payoff charts with a zero line.
 - Course-level `glossary` (terms get a tap-to-define popup) and `sources` (steps can cite a source entry).
 - Search across lessons in the sidebar, since a 28-lesson course needs it.
-- Lazy loading: the library loads only the index; each project JSON loads on open.
+- Lazy loading: the library loads only the domain list; each domain loads when opened.
 
 ## Build order
 
-1. Library home and lazy loading, with the two existing projects.
+1. Local domain folder, sync command, library home and lazy loading, with the two existing projects.
 2. `table`, `formula`, `calc`, chart upgrades, then finance chapters 1 to 3.
 3. `flow`, glossary, sources, search, then finance chapters 4 to 7.
 4. `timeline`, then the remaining ten projects, fixing any kernel gap each one reveals.
@@ -67,11 +87,13 @@ All added as optional features, so existing courses keep building (protocol vers
 ## Technical details
 
 - New modules under `skills/interactive-explainer/player/`: `library.js`, `visual-table.js`, `visual-formula.js`, `visual-calc.js`, `visual-timeline.js`, `visual-flow.js`, `expr.js` (tokenizer plus evaluator for `+ - * / ^ ( )`, `min max pow ln exp sqrt`, declared variables only), `glossary.js`, `search.js`; registered through the existing kernel `define` contract.
+- Local library: new `scripts/library.py` with `init` (create the folder, copy `player.html` and starter domains), `add <course.json>` (validate, copy, sync) and `sync` (rescan `domains/*.json`, validate each, regenerate `index.js` and per-domain `.js`). Generated `.js` files call `Explainer.registerIndex(...)` / `Explainer.registerDomain(id, data)` and are loaded with script tags, because a page opened from disk cannot list a folder or fetch local JSON. The JSON stays the source of truth; the player re-validates data on registration. Over HTTP the same folder also works through the existing same-origin JSON loader.
+- `SKILL.md` delivery step changes from "build one HTML" to "add to the local library", with standalone single-file export kept as an option.
 - Each schema change lands together in `course.schema.json`, `validation.js`, `build.py`, `SKILL.md`, `SPEC.md`, and the representation table in `references/compilation-contract.md`.
 - Validator additions: expression parses and references only declared variables; table row widths match headers; timeline dates ordered; flow has no dangling branch; glossary and source ids resolve.
 - Projects move to `projects/<id>/{project.json, source.md, course.json}`; `project.json` gains `title`, `domain`, `lang` for the library index; `build_workspace.py` emits them into `projects.json`. `examples/` stays as built output.
 - The earlier economics generator script no longer exists; course JSON files are the source of truth and are edited directly.
-- Tests: unit tests for `expr.js` and each new validator rule; `tests/browser_player.py` extended to open the library, play every step of all 12 projects, drag a slider and assert the result, open a glossary term, search, and repeat on phone width and dark mode.
+- Tests: unit tests for `expr.js` and each new validator rule; `tests/browser_player.py` extended to run `library.py init` in a temp folder, open `player.html` from disk, see all domains listed, add a domain and see it appear, confirm an invalid file is skipped, play every step of all 12 projects, drag a slider and assert the result, open a glossary term, search, and repeat on phone width and dark mode.
 - Size budget: `player.html` stays under 150 KB without embedded content.
 
 ## Optional ideas
