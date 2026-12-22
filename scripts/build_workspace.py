@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build every project into one local library: one shared player, one JSON per domain, a generated index."""
+"""Build every project into one local library: one shared player, one folder per compendium, a generated index."""
 import argparse
 import json
 from pathlib import Path
@@ -12,15 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPILER = ROOT / "packages/compiler"
 
 
-def run(script, *args):
-    subprocess.run([sys.executable, str(COMPILER / script), *args], check=True)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, help="output directory (a library folder)")
     parser.add_argument("--workspace", default=str(ROOT / "workspace.json"))
-    parser.add_argument("--offline", action="store_true", help="also emit embedded standalone HTML for every project")
     args = parser.parse_args()
     config_path = Path(args.workspace).resolve()
     workspace = json.loads(config_path.read_text(encoding="utf-8"))
@@ -35,21 +30,20 @@ def main():
             parser.error(f"invalid or duplicate project id: {name}")
         ids.add(name)
         source = (project_path.parent / project["source"]).resolve()
-        run("build.py", str(source), "--check")
-        if json.loads(source.read_text(encoding="utf-8"))["meta"]["id"] != name:
-            parser.error(f"project {name}: meta.id must equal the project id so progress stays isolated")
+        if not (source / "compendium.json").is_file():
+            parser.error(f"project {name}: {source} has no compendium.json")
+        if json.loads((source / "compendium.json").read_text(encoding="utf-8")).get("meta", {}).get("id") != name:
+            parser.error(f"project {name}: the compendium's meta.id must equal the project id")
         projects.append((name, source))
-    # Validate the entire workspace before writing any output.
     out = Path(args.out).resolve()
     shutil.rmtree(out / "domains", ignore_errors=True)
-    (out / "domains").mkdir(parents=True)
     for name, source in projects:
-        shutil.copyfile(source, out / "domains" / f"{name}.json")
-        if args.offline:
-            (out / "offline").mkdir(exist_ok=True)
-            run("build.py", str(source), "-o", str(out / "offline" / f"{name}.html"))
-    run("library.py", "sync", "--home", str(out))
-    print(f"built {len(projects)} projects with one player: {out}")
+        (out / "domains" / name).mkdir(parents=True)
+        for path in sorted(source.glob("*.json")):
+            shutil.copyfile(path, out / "domains" / name / path.name)
+    # One invalid volume fails the whole build: nothing half-built is published.
+    subprocess.run([sys.executable, str(COMPILER / "library.py"), "sync", "--strict", "--home", str(out)], check=True)
+    print(f"built {len(projects)} compendiums with one player: {out}")
 
 
 if __name__ == "__main__":

@@ -15,7 +15,17 @@ SKILL = ROOT / "skills/interactive-explainer"
 spec = importlib.util.spec_from_file_location("explainer_build", SKILL / "scripts/build.py")
 build = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build)
-DOMAINS = sorted((SKILL / "domains").glob("*.json"))
+MAPS = sorted((SKILL / "domains").glob("*/compendium.json"))
+DOMAINS = sorted(p for p in (SKILL / "domains").rglob("*.json") if p.name != "compendium.json")
+FIXTURES = sorted((ROOT / "tests/fixtures").glob("*.json"))
+
+
+def lessons_of(course):
+    return [l for m in course["modules"] for l in m["lessons"]]
+
+
+def read_index(home):
+    return json.loads((home / "domains/index.js").read_text()[len("Explainer.registerIndex("):-3])
 
 
 def step_with(visual):
@@ -25,7 +35,7 @@ def step_with(visual):
 class FoundationTests(unittest.TestCase):
     def setUp(self):
         self.schema = json.loads((SKILL / "assets/course.schema.json").read_text())
-        self.course = json.loads((SKILL / "domains/url-to-page.json").read_text())
+        self.course = json.loads((SKILL / "domains/computing/networking.json").read_text())
 
     def errors(self, course):
         return build.validate(course, self.schema)[0]
@@ -40,23 +50,46 @@ class FoundationTests(unittest.TestCase):
                               capture_output=True, text=True)
 
     # ---- protocol
-    def test_every_starter_domain_is_valid_and_categorised(self):
-        self.assertGreaterEqual(len(DOMAINS), 13)
-        for path in DOMAINS:
-            with self.subTest(domain=path.stem):
+    def test_every_starter_volume_and_fixture_is_valid(self):
+        self.assertEqual(len(MAPS), 2)
+        for path in DOMAINS + FIXTURES:
+            with self.subTest(volume=path.stem):
                 course = json.loads(path.read_text())
                 self.assertEqual(self.errors(course), [])
                 self.assertEqual(course["meta"]["id"], path.stem)
-                self.assertTrue(course["meta"].get("category"))
 
-    def test_finance_is_the_deep_flagship(self):
-        course = json.loads((SKILL / "domains/finance.json").read_text())
-        lessons = [l for m in course["modules"] for l in m["lessons"]]
-        self.assertEqual(len(course["modules"]), 7)
-        self.assertGreaterEqual(len(lessons), 28)
-        self.assertGreaterEqual(sum(len(l["steps"]) for l in lessons), 220)
-        for lesson in lessons:
-            self.assertEqual(lesson["steps"][-1]["visual"]["type"], "quiz", lesson["id"])
+    def test_starter_library_is_compendiums_not_loose_pieces(self):
+        self.assertEqual([p for p in (SKILL / "domains").glob("*.json")], [])  # nothing sits outside a compendium
+        sizes = {}
+        for mp in MAPS:
+            data = json.loads(mp.read_text())
+            vols = [json.loads((mp.parent / f"{v['id']}.json").read_text()) for v in data["volumes"]]
+            self.assertEqual({p.stem for p in mp.parent.glob("*.json")} - {"compendium"}, {v["id"] for v in data["volumes"]})
+            ls = [l for c in vols for l in lessons_of(c)]
+            sizes[data["meta"]["id"]] = (len(vols), len(ls), sum(len(l["steps"]) for l in ls))
+            for lesson in ls:
+                self.assertEqual(lesson["steps"][-1]["visual"]["type"], "quiz", lesson["id"])
+        self.assertEqual(sizes["economics-finance"][0], 9)
+        self.assertGreaterEqual(sizes["economics-finance"][1], 95)
+        self.assertGreaterEqual(sizes["economics-finance"][2], 680)
+        self.assertEqual(sizes["computing"][0], 4)
+        self.assertGreaterEqual(sizes["computing"][1], 30)
+        self.assertGreaterEqual(sizes["computing"][2], 200)
+
+    def test_recut_volumes_kept_every_lesson_of_the_earlier_domains(self):
+        eco = {v: {l["id"] for l in lessons_of(json.loads((SKILL / "domains/economics-finance" / f"{v}.json").read_text()))}
+               for v in ("econ-principles", "money-banking", "markets-instruments", "corporate-finance", "investing", "personal-finance")}
+        everywhere = set().union(*eco.values())
+        for lesson in ("opportunity-cost", "compound", "duration", "options", "bank-run", "crisis-2008", "statements", "valuation",
+                       "income", "balance", "capm", "frontier", "mortgage", "pension", "matching", "securitization"):
+            self.assertIn(lesson, everywhere)
+
+    def test_a_link_inside_one_file_must_name_a_lesson(self):
+        course = copy.deepcopy(self.course)
+        course["modules"][0]["lessons"][0]["steps"][0]["see"] = {"lesson": "nowhere"}
+        self.assertTrue(any("no lesson 'nowhere'" in e for e in self.errors(course)))
+        course["modules"][0]["lessons"][0]["steps"][0]["see"] = {"lesson": "dns"}
+        self.assertEqual(self.errors(course), [])
 
     def test_unknown_subject_specific_fields_are_rejected(self):
         self.course["economicsOnly"] = True
@@ -157,10 +190,16 @@ Explainer.destroy();assert.equal(disposed,2);assert.equal(Explainer.mounted(),fa
                                     capture_output=True, text=True, env=dict(os.environ, EXPLAINER_HOME=str(home)))
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual((installed / "assets/template.html").read_bytes(), before)
-            index = (home / "domains/index.js").read_text()
+            index = read_index(home)
+            self.assertEqual([c["id"] for c in index], ["economics-finance", "computing"] if index[0]["id"] != "computing" else ["computing", "economics-finance"])
+            self.assertEqual({v["id"] for c in index for v in c["volumes"]}, {p.stem for p in DOMAINS})
             for path in DOMAINS:
-                self.assertIn(f'"id":"{path.stem}"', index)
-                self.assertTrue((home / "domains" / f"{path.stem}.js").is_file())
+                self.assertTrue((home / "domains" / path.parent.name / f"{path.stem}.js").is_file())
+            # terms defined once in compendium.json reach every volume's loadable copy; the volume JSON stays as written
+            shared = json.loads((SKILL / "domains/economics-finance/compendium.json").read_text())["glossary"]
+            loaded = (home / "domains/economics-finance/investing.js").read_text()
+            self.assertIn(json.dumps(shared[0]["term"], ensure_ascii=False), loaded)
+            self.assertNotIn("glossary", json.loads((home / "domains/economics-finance/investing.json").read_text()))
             player = (home / "player.html").read_text()
             self.assertIn("Explainer.define('library'", player)
             self.assertNotIn("__PLAYER_BUNDLE__", player)
@@ -190,11 +229,13 @@ Explainer.destroy();assert.equal(disposed,2);assert.equal(Explainer.mounted(),fa
             synced = self.library(home, "sync")
             self.assertIn("skipped broken.json", synced.stdout)
             self.assertIn("skipped notjson.json", synced.stdout)
-            index = json.loads((home / "domains/index.js").read_text()[len("Explainer.registerIndex("):-3])
-            self.assertEqual({d["id"] for d in index}, {"mine", "nested"})
+            index = read_index(home)
+            self.assertEqual({d["id"] for d in index}, {"mine", "nested"})  # a loose file is a compendium of one volume
             by = {d["id"]: d for d in index}
             self.assertEqual(by["nested"]["category"], ["科学", "物理"])
-            self.assertEqual(by["nested"]["file"], "domains/科学/物理/nested.js")
+            self.assertEqual([v["id"] for v in by["nested"]["volumes"]], ["nested"])
+            self.assertEqual(by["nested"]["volumes"][0]["file"], "domains/科学/物理/nested.js")
+            self.assertEqual(by["nested"]["volumes"][0]["chapters"][0]["lessons"][0][0], lessons_of(course)[0]["id"])
             self.assertFalse((home / "domains/broken.js").exists())
             self.assertIn("科学 > 物理", self.library(home, "categories").stdout)
             # removing the JSON removes the generated copy on the next sync
@@ -202,16 +243,87 @@ Explainer.destroy();assert.equal(disposed,2);assert.equal(Explainer.mounted(),fa
             self.library(home, "sync")
             self.assertFalse((home / "domains/mine.js").exists())
 
-    def test_workspace_emits_one_player_for_all_projects(self):
+    def volume(self, vid, **step0):
+        course = copy.deepcopy(self.course)
+        course["meta"]["id"] = vid
+        course["meta"]["title"] = vid
+        for lesson in lessons_of(course):
+            for step in lesson["steps"]:
+                step.pop("see", None)  # the copy stands alone; links are added per case
+        course["modules"][0]["lessons"][0]["steps"][0].update(step0)
+        return course
+
+    def test_compendium_rules(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            self.library(home, "init", "--empty")
+            src = home / "v.json"
+            for vid in ("vol-a", "vol-b"):
+                src.write_text(json.dumps(self.volume(vid)))
+                added = self.library(home, "add", str(src), "--compendium", "demo", "--title", "Demo")
+                self.assertEqual(added.returncode, 0, added.stdout + added.stderr)
+            folder = home / "domains/demo"
+            data = json.loads((folder / "compendium.json").read_text())
+            self.assertEqual([v["id"] for v in data["volumes"]], ["vol-a", "vol-b"])
+            index = read_index(home)
+            self.assertEqual([(c["id"], [v["id"] for v in c["volumes"]]) for c in index], [("demo", ["vol-a", "vol-b"])])
+            self.assertIn("vol-b", self.library(home, "list").stdout)
+
+            def sync_with(volumes=None, glossary=None, files=None):
+                m = copy.deepcopy(data)
+                if volumes is not None:
+                    m["volumes"] = volumes
+                if glossary is not None:
+                    m["glossary"] = glossary
+                (folder / "compendium.json").write_text(json.dumps(m))
+                for name, course in (files or {}).items():
+                    (folder / f"{name}.json").write_text(json.dumps(course))
+                out = self.library(home, "sync", "--strict")
+                return out, {v["id"] for c in read_index(home) for v in c["volumes"]}
+
+            # a link into another volume must name a lesson that exists there
+            out, listed = sync_with(files={"vol-b": self.volume("vol-b", see={"volume": "vol-a", "lesson": "nope"})})
+            self.assertEqual(out.returncode, 1)
+            self.assertIn("has no lesson 'nope'", out.stdout)
+            self.assertEqual(listed, {"vol-a"})
+            out, listed = sync_with(files={"vol-b": self.volume("vol-b", see={"volume": "vol-a", "lesson": "dns"})})
+            self.assertEqual((out.returncode, listed), (0, {"vol-a", "vol-b"}))
+            self.assertIn('"see":{"volume":"vol-a","lesson":"dns"}', (folder / "vol-b.js").read_text())
+            # reading order must not loop, and must name real volumes
+            out, listed = sync_with(volumes=[{"id": "vol-a", "requires": ["vol-b"]}, {"id": "vol-b", "requires": ["vol-a"]}])
+            self.assertIn("form a loop", out.stdout)
+            out, listed = sync_with(volumes=[{"id": "vol-a"}, {"id": "vol-b", "requires": ["vol-z"]}])
+            self.assertIn("requires 'vol-z'", out.stdout)
+            self.assertEqual(listed, {"vol-a"})
+            # a listed volume whose file is missing is reported
+            out, listed = sync_with(volumes=[{"id": "vol-a"}, {"id": "vol-b"}, {"id": "vol-c"}])
+            self.assertIn("'vol-c' is listed but vol-c.json is not in the folder", out.stdout)
+            self.assertEqual(listed, {"vol-a", "vol-b"})
+            # a term is defined once per compendium
+            twice = self.volume("vol-b"); twice["glossary"] = [{"term": "DNS", "def": "again"}]
+            out, listed = sync_with(volumes=[{"id": "vol-a"}, {"id": "vol-b"}], glossary=[{"term": "DNS", "def": "names to addresses"}], files={"vol-b": twice})
+            self.assertIn("'DNS' is already defined in compendium.json", out.stdout)
+            self.assertEqual(listed, {"vol-a"})
+            # a volume dropped into the folder without being listed is appended
+            out, listed = sync_with(glossary=[], files={"vol-b": self.volume("vol-b"), "vol-d": self.volume("vol-d")})
+            self.assertEqual((out.returncode, listed), (0, {"vol-a", "vol-b", "vol-d"}))
+            # an invalid map hides the whole compendium instead of showing it half-built
+            (folder / "compendium.json").write_text(json.dumps({"version": 1, "meta": {"id": "demo"}, "volumes": []}))
+            out = self.library(home, "sync")
+            self.assertIn("skipped demo/compendium.json", out.stdout)
+            self.assertEqual(read_index(home), [])
+
+    def test_workspace_emits_one_player_for_all_compendiums(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = subprocess.run([sys.executable, str(ROOT / "scripts/build_workspace.py"), "--out", tmp],
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(len(list(Path(tmp).rglob("*.html"))), 1)
-            self.assertEqual({p.stem for p in (Path(tmp) / "domains").glob("*.json")}, {p.stem for p in DOMAINS})
-            for path in DOMAINS:  # the committed public/library folder is exactly this build
-                self.assertEqual((Path(tmp) / "domains" / path.name).read_bytes(), (ROOT / "public/library/domains" / path.name).read_bytes())
-            self.assertEqual((Path(tmp) / "player.html").read_bytes(), (ROOT / "public/library/player.html").read_bytes())
+            built = sorted(p.relative_to(tmp).as_posix() for p in Path(tmp).rglob("*") if p.is_file())
+            committed = sorted(p.relative_to(ROOT / "public/library").as_posix() for p in (ROOT / "public/library").rglob("*") if p.is_file())
+            self.assertEqual(built, committed)  # the committed public/library folder is exactly this build
+            for name in built:
+                self.assertEqual((Path(tmp) / name).read_bytes(), (ROOT / "public/library" / name).read_bytes(), name)
 
     def test_script_closing_text_cannot_escape_embedded_json(self):
         course = copy.deepcopy(self.course)

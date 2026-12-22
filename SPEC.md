@@ -80,7 +80,7 @@ Dynamic documents pass schema and semantic validation before replacing the activ
 
 The microkernel provides `define(name, factory)`, `create(name, context)`, `mount(data)` and `destroy()`. Scene, interface, validation, loader and each built-in visual are separately registered trusted modules. Registration is a developer extension point, not permission for a JSON document to execute code or load plugins. Adding a protocol capability still requires synchronized schema, Python/runtime validators, rendering and documentation updates.
 
-The monorepo exposes these sources under `packages/`, and `workspace.json` lists `projects/*/project.json` configurations. A workspace build emits one shared player, one JSON per project and a `projects.json` index; embedded offline copies are optional. Player improvements apply to all projects on their next shared-player deployment or offline rebuild, without changing project JSON.
+The monorepo exposes these sources under `packages/`, and `workspace.json` lists `projects/*/project.json` configurations. A workspace build emits one library folder: one shared player and one compendium folder per project. Player improvements apply to all projects on their next shared-player deployment or offline rebuild, without changing project JSON.
 
 ## Additions within version 1
 
@@ -96,6 +96,16 @@ All optional; a course that uses none of them is unchanged.
 - `timeline`: `events` `[{date, title, text?, tone?, t?}]`; when every event has `t`, values must not decrease. `current` must be in range.
 - `flow`: `nodes`, `links`, optional `active`. Ids are unique, links join two different existing nodes, every node has a link, and the graph has no cycle.
 
-## Local library
+## Local library and compendiums
 
-A library is a folder with `player.html` and `domains/`. Each domain is `domains/**/<meta.id>.json`; ids are unique across the folder. `library.py sync` validates every JSON and writes, next to each valid one, `<id>.js` containing `Explainer.registerDomain(id, course)`, plus `domains/index.js` containing `Explainer.registerIndex([{id, title, description, icon, lang, category, lessons, steps, file}])`. A domain without `meta.category` takes its category from the subfolders it is filed under. The player loads `domains/index.js` with a script tag (a page opened from disk can neither list a folder nor fetch local JSON), shows the index by category with search, and loads a domain's script only when it is opened. Domain data is validated again by the player before it is mounted. The JSON files are the source of truth; the `.js` files are disposable.
+A library is a folder with `player.html` and `domains/`. Its unit is the compendium: a folder under `domains/` that holds `compendium.json` and one course JSON per volume, each named `<meta.id>.json`. Volume ids and compendium ids are unique across the library. A course JSON outside any compendium folder is a compendium of one volume, with its category taken from `meta.category` or, failing that, from the subfolders it is filed under.
+
+`compendium.json` (version 1, `assets/compendium.schema.json`):
+
+- `meta`: `id`, `title`, `lang`, optional `description`, `icon`, `category` (1-3 strings).
+- `volumes`: reading order, each `{id, requires?, replaces?}`. A listed volume must exist in the folder. A volume JSON in the folder that is not listed is appended. `requires` names volumes of the same compendium and must not form a loop. `replaces` names ids of earlier, separate domains whose lessons moved into this volume; the player copies finished lessons with matching lesson ids from those ids' saved progress the first time it sees the volume.
+- `glossary`, `sources`: shared by every volume. A term may be defined once per compendium (in the map or in one volume); a source id used by the map may not be reused by a volume.
+
+Within version 1 a step may carry `see: {volume?, lesson, label?}`. Without `volume` the lesson must exist in the same file (checked by `build.py` and by the player). With `volume` the target must be a lesson of a valid volume of the same compendium (checked by `library.py sync`). A volume with an unresolved link, an unresolved `requires` or a duplicate term is left out and reported.
+
+`library.py sync` validates everything and writes, next to each valid volume, `<id>.js` containing `Explainer.registerDomain(id, course)` where `course` is the volume with the compendium's shared glossary and sources appended, plus `domains/index.js` containing `Explainer.registerIndex([{id, title, description, icon, lang, category, volumes: [{id, title, description, icon, lessons, steps, file, requires, replaces, chapters: [{title, lessons: [[id, title]]}]}]}])`. The player loads `domains/index.js` with a script tag (a page opened from disk can neither list a folder nor fetch local JSON). From the index alone it draws the home page (compendiums, with categories once there are more than eight), each compendium's map, progress, the next lesson to read and search over lesson titles; a volume's script is loaded only when one of its lessons is opened. Volume data is validated again by the player before it is mounted. The JSON files are the source of truth; the `.js` files are disposable.

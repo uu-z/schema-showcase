@@ -37,11 +37,23 @@ def fl(*path, token="dot", color=None, count=None): return _c(dict(path=list(pat
 def lesson(id, title, summary, steps, scene=None, minutes=None, level=None):
     return _c(dict(id=id, title=title, summary=summary, minutes=minutes, level=level, scene=scene, steps=steps))
 def module(id, title, lessons, color=None): return _c(dict(id=id, title=title, color=color, lessons=lessons))
-def emit(meta, modules, glossary=None, sources=None):
-    course = _c({"version": 1, "meta": meta, "glossary": glossary, "sources": sources, "modules": modules})
-    p = SK / 'domains' / (meta['id'] + '.json')
+def put(comp, vid, modules, meta=None, glossary=None, sources=None, front=False):
+    """Write or extend one volume of a compendium: modules are replaced by id, new ones are appended (or put first)."""
+    p = SK / 'domains' / comp / (vid + '.json')
+    course = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {"version": 1, "meta": dict(meta, id=vid), "modules": []}
+    if meta: course["meta"] = dict(meta, id=vid)
+    new = {m["id"]: m for m in modules}
+    kept = [new.pop(m["id"], m) for m in course["modules"]]
+    course["modules"] = (list(new.values()) + kept) if front else (kept + list(new.values()))
+    if glossary is not None: course["glossary"] = glossary
+    if sources is not None: course["sources"] = sources
+    course = {k: course[k] for k in ("version", "meta", "glossary", "sources", "modules") if course.get(k)}
     p.write_text(json.dumps(course, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     r = subprocess.run([sys.executable, str(SK / 'scripts/build.py'), str(p), '--check'], capture_output=True, text=True)
     lines = [l for l in r.stdout.splitlines() if not (l.startswith('warning') and 'teaches' in l)]
     print('\n'.join(lines[:40])); print(r.stderr[:500])
     return r.returncode
+# short forms used by the volume scripts
+def Q(q, opts, answer, explain, title="检查一下"): return step("小测", title, "选出正确的说法。", tag="小测", visual=quiz(q, opts, answer, explain))
+def S(short, title, body, visual, tag=None, teaches=None, see=None, cite=None): return step(short, title, body, tag=tag, teaches=teaches, visual=visual, see=see, cite=cite)
+def Ls(id, title, summary, *steps, minutes=6, level=None): return lesson(id, title, summary, list(steps), minutes=minutes, level=level)

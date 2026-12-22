@@ -132,6 +132,30 @@ pre.code span.hl{background:rgba(207,227,176,.2);box-shadow:inset 3px 0 0 var(--
 .libcard .bar{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
 .libcard .bar i{display:block;height:100%;background:var(--ok)}
 #libq{font:inherit;font-size:13px;color:inherit;width:min(260px,100%);padding:8px 12px;border:1.5px solid var(--ink);border-radius:8px;background:var(--panel)}
+.map header h1{font-size:24px}
+.map .lead{margin:-6px 0 14px;color:var(--mute);font-size:14px;max-width:70ch}
+.map #resume{margin-bottom:22px;max-width:100%;text-align:left}
+.vol{border:1.5px solid var(--ink);border-radius:12px;background:var(--panel);box-shadow:3px 3px 0 var(--shadow);padding:14px 16px 16px;margin-bottom:16px}
+.vol h2{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;font-size:18px}
+.vol h2 em{font-style:normal;font-size:12px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.vol h2 span{flex:1;min-width:0}
+.vol h2 small{font-size:12px;font-weight:400;color:var(--mute)}
+.vol .bar{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:8px}
+.vol .bar i{display:block;height:100%;background:var(--ok)}
+.vol p{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.vol .req{font-size:12px}
+.chap{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;padding:8px 0;border-top:1px dashed var(--line)}
+.chap h3{margin:4px 0 0;font-size:13px;font-weight:700}
+.chap .ls{display:flex;flex-wrap:wrap;gap:6px}
+.chap .l{display:inline-flex;gap:6px;align-items:baseline;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;text-align:left;background:var(--bg)}
+.chap .l:hover{border-color:var(--ink)}
+.chap .l em{font-style:normal;color:var(--mute)}
+.chap .l.done{color:var(--mute)}
+.chap .l.done em{color:var(--ok);font-weight:700}
+.chap .l.next{border-color:var(--ink);background:var(--accent);color:#1d1b18}
+.see{display:block;margin-top:10px;padding:6px 10px;border:1px dashed var(--ink);border-radius:8px;font-size:12.5px;text-align:left;width:100%}
+.see:hover{background:var(--accent);color:#1d1b18}
+@media(max-width:640px){.chap{grid-template-columns:1fr}.vol h2{font-size:16px}}
 .crumbs{font-size:13px;margin-bottom:10px;color:var(--mute)}
 .crumbs button{text-decoration:underline}
 .crumbs b{color:var(--ink)}

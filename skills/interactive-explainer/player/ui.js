@@ -3,8 +3,8 @@ Explainer.define('ui',function(D){
 var app=document.getElementById('app'),M=D.meta;
 
 var L10N={
- en:{course:'Course',lessons:'lessons',lessonOf:'Lesson {a} of {b}',step:'Step',of:'of',min:'min',steps:'steps',back:'Back',next:'Next',nextLesson:'Next lesson',finish:'All done — start over',learn:'You’ll learn',inLesson:'In this lesson',progress:'Progress',right:'Correct.',wrong:'Not quite.',theme:'Switch theme',menu:'Lessons',home:'All domains',load:'Load JSON',search:'Search',none:'No match',source:'Source'},
- zh:{course:'课程',lessons:'节',lessonOf:'第 {a} / {b} 节',step:'步骤',of:'/',min:'分钟',steps:'步',back:'上一步',next:'下一步',nextLesson:'下一节',finish:'全部完成 — 从头再看',learn:'你将学到',inLesson:'本节内容',progress:'进度',right:'答对了。',wrong:'再想想。',theme:'切换主题',menu:'目录',home:'全部领域',load:'加载 JSON',search:'搜索',none:'没有匹配',source:'来源'}
+ en:{course:'Course',lessons:'lessons',lessonOf:'Lesson {a} of {b}',step:'Step',of:'of',min:'min',steps:'steps',back:'Back',next:'Next',nextLesson:'Next lesson',finish:'All done — start over',learn:'You’ll learn',inLesson:'In this lesson',progress:'Progress',right:'Correct.',wrong:'Not quite.',theme:'Switch theme',menu:'Lessons',home:'Back to overview',see:'See also',load:'Load JSON',search:'Search',none:'No match',source:'Source'},
+ zh:{course:'课程',lessons:'节',lessonOf:'第 {a} / {b} 节',step:'步骤',of:'/',min:'分钟',steps:'步',back:'上一步',next:'下一步',nextLesson:'下一节',finish:'全部完成 — 从头再看',learn:'你将学到',inLesson:'本节内容',progress:'进度',right:'答对了。',wrong:'再想想。',theme:'切换主题',menu:'目录',home:'返回总览',see:'延伸阅读',load:'加载 JSON',search:'搜索',none:'没有匹配',source:'来源'}
 };
 var T=Object.assign({},L10N.en,L10N[String(M.lang||'en').slice(0,2)]||{});
 var PAL={ink:'#2b2f3a',gray:'#a39c90',green:'#7fb069',blue:'#4f8fd6',purple:'#8a6fd1',orange:'#e8894a',red:'#d9534f',yellow:'#f0c14b',teal:'#3fa7a0',pink:'#e06c9f',paper:'#efe6d6'};
@@ -59,7 +59,13 @@ function renderViz(v){
   el.innerHTML=typeof out==='string'?out:out.html;
   if(out.mount)out.mount(el);
 }
-var query='';
+var query='',after=Explainer.after?Explainer.after(M.id):null;
+/* a step may point at a related lesson, here or in another volume of the same compendium */
+function seeOf(st){
+  var s=st.see,i;if(!s)return null;
+  if(!s.volume||s.volume===M.id){for(i=0;i<LS.length;i++)if(LS[i].l.id===s.lesson)return {label:s.label||LS[i].l.title,go:(function(k){return function(){go(k,0);};})(i)};return null;}
+  return Explainer.resolve?Explainer.resolve(s):null;
+}
 function matches(){
   var q=query.toLowerCase();
   return LS.map(function(x,idx){var at=-1;x.l.steps.some(function(p,i){if((p.title+' '+p.short+' '+p.body.join(' ')).toLowerCase().indexOf(q)>=0){at=i;return true;}});
@@ -91,15 +97,15 @@ function renderLesson(){
   renderSide();
 }
 function renderStep(){
-  var l=LS[li].l,st=l.steps[si],n=l.steps.length,last=si===n-1,nx=LS[li+1];
+  var l=LS[li].l,st=l.steps[si],n=l.steps.length,last=si===n-1,nx=LS[li+1],see=seeOf(st);
   if(last&&!store.done[l.id]){store.done[l.id]=1;save();renderSide();}
   var useViz=!!st.visual||!scene;
   $('svg').style.display=useViz?'none':'';$('legend').style.display=useViz?'none':'';$('viz').classList.toggle('on',useViz);
   if(st.visual)renderViz(st.visual);else if(scene)sceneModule.apply(scene,st);else $('viz').innerHTML='';
   $('stats').innerHTML=(st.stats||[]).map(function(s){return '<div><span>'+esc(s.label)+'</span><b class="'+esc(s.tone||'')+'">'+esc(s.value)+'</b></div>';}).join('');
-  $('stepc').innerHTML='<div class="row"><span class="cap">'+T.step+' '+(si+1)+' / '+n+'</span>'+(st.tag?'<span class="chip" style="background:#f6dfa4">'+esc(st.tag)+'</span>':'')+'</div><h3>'+esc(st.title)+'</h3><div class="body">'+st.body.map(function(p){return '<p>'+mdg(p)+'</p>';}).join('')+((st.cite||[]).length?'<p class="cite">'+T.source+': '+st.cite.map(function(id){var x=SRC[id];return x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a>':esc(x.title);}).join(' · ')+'</p>':'')+'<div class="gdef" id="gdef" role="status"></div></div>'+
-    '<div class="nav"><button class="btn" id="bk"'+(si===0&&li===0?' disabled':'')+'>← '+T.back+'</button><button class="btn pri" id="nx">'+esc(last?(nx?T.nextLesson+': '+nx.l.title:T.finish):T.next+': '+l.steps[si+1].short)+' →</button></div>';
-  $('bk').onclick=prev;$('nx').onclick=next;
+  $('stepc').innerHTML='<div class="row"><span class="cap">'+T.step+' '+(si+1)+' / '+n+'</span>'+(st.tag?'<span class="chip" style="background:#f6dfa4">'+esc(st.tag)+'</span>':'')+'</div><h3>'+esc(st.title)+'</h3><div class="body">'+st.body.map(function(p){return '<p>'+mdg(p)+'</p>';}).join('')+((st.cite||[]).length?'<p class="cite">'+T.source+': '+st.cite.map(function(id){var x=SRC[id];return x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a>':esc(x.title);}).join(' · ')+'</p>':'')+(see?'<button class="see" id="see">↗ '+T.see+'：'+esc(see.label)+'</button>':'')+'<div class="gdef" id="gdef" role="status"></div></div>'+
+    '<div class="nav"><button class="btn" id="bk"'+(si===0&&li===0?' disabled':'')+'>← '+T.back+'</button><button class="btn pri" id="nx">'+esc(last?(nx?T.nextLesson+': '+nx.l.title:after?after.label:T.finish):T.next+': '+l.steps[si+1].short)+' →</button></div>';
+  $('bk').onclick=prev;$('nx').onclick=next;if(see)$('see').onclick=see.go;
   Array.prototype.forEach.call($('stepc').querySelectorAll('.g'),function(b){b.onclick=function(){var g=D.glossary[+b.getAttribute('data-g')],box=$('gdef'),same=box.getAttribute('data-g')===b.getAttribute('data-g')&&box.innerHTML;box.setAttribute('data-g',b.getAttribute('data-g'));box.innerHTML=same?'':'<b>'+esc(g.term)+'</b> '+md(g.def);if(!same&&box.scrollIntoView)box.scrollIntoView({block:'nearest'});};});
   store.at=[l.id,si];save();
   var teach=l.steps.map(function(s,i){return s.teaches?'<li class="'+(i<=si?'got':'')+'">'+md(s.teaches)+'</li>':'';}).join('');
@@ -109,7 +115,7 @@ function renderStep(){
   try{history.replaceState(null,'','#/'+l.id+'/'+(si+1));}catch(e){}
 }
 function go(a,b){var ch=a!==li||!$('head').innerHTML;li=Math.max(0,Math.min(LS.length-1,a));si=Math.max(0,Math.min(LS[li].l.steps.length-1,b));if(ch)renderLesson();renderStep();}
-function next(){if(si<LS[li].l.steps.length-1)go(li,si+1);else go(li<LS.length-1?li+1:0,0);}
+function next(){if(si<LS[li].l.steps.length-1)go(li,si+1);else if(li<LS.length-1)go(li+1,0);else if(after)after.go();else go(0,0);}
 function prev(){if(si>0)go(li,si-1);else if(li>0)go(li-1,LS[li-1].l.steps.length-1);}
 function onKey(e){if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
   if(e.key==='ArrowRight'){e.preventDefault();next();}else if(e.key==='ArrowLeft'){e.preventDefault();prev();}}

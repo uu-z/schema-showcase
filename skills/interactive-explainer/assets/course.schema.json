@@ -109,7 +109,7 @@
     },
     "glossary": {
       "type": "array",
-      "maxItems": 80,
+      "maxItems": 400,
       "description": "Terms defined once for the whole course. Each term becomes tappable where it appears in step body text.",
       "items": {
         "type": "object",
@@ -522,6 +522,27 @@
             "$ref": "#/$defs/id"
           },
           "description": "Ids from the course-level sources this step is based on."
+        },
+        "see": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lesson"
+          ],
+          "description": "A link to a related lesson, shown as one button under the text. Inside a compendium it may point at another volume.",
+          "properties": {
+            "volume": {
+              "$ref": "#/$defs/id",
+              "description": "Volume id; omit for a lesson in this same file."
+            },
+            "lesson": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 40
+            }
+          }
         }
       }
     },

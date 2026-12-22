@@ -5,7 +5,7 @@ description: Turn any source material (article, doc, notes, transcript, PDF, cod
 
 # Interactive explainer
 
-Compile content into a course JSON (`assets/course.schema.json`), then add it to the user's local library, where one shared player (`assets/template.html` plus the trusted modules in `player/`) lists every compiled domain. The player is generic: never edit it per course, all variation lives in the JSON. That is what keeps output consistent and lets a course be re-rendered later.
+Compile content into a course JSON (`assets/course.schema.json`), then add it as a volume to the right compendium in the user's local library, where one shared player (`assets/template.html` plus the trusted modules in `player/`) shows every domain as one compendium with a map of its volumes. The player is generic: never edit it per course, all variation lives in the JSON. That is what keeps output consistent and lets a course be re-rendered later.
 
 This is a general-purpose knowledge translator, not a course-specific generator. The protocol's course/module/lesson names are containers for any subject. Read `references/compilation-contract.md` before translating: it defines input handling, source fidelity, visual selection and the hand-off. Do not introduce subject-specific fields or edit the installed schema to make one source pass.
 
@@ -16,18 +16,29 @@ For a shared multi-project base or dynamic JSON loading, read `references/player
 1. Use a fresh scratch folder, `WORK`, for each compilation so repeated uses cannot overwrite earlier output. Resolve `SKILL_ROOT` to this installed skill's directory; if scripts cannot run there, copy the whole skill into `WORK/skill` and use that as `SKILL_ROOT`.
 2. Read the whole source and map its claims and mechanisms before writing `WORK/course.json` following the authoring rules below. `assets/example.course.json` is a working structural example, not content to reuse for unrelated subjects; `assets/course.schema.json` is the contract, with a description on every field.
 3. Validate: `python3 "$SKILL_ROOT/scripts/build.py" "$WORK/course.json" --check` (Python 3, standard library only). It lists every problem with its path (`modules[0].lessons[1].steps[3].focus: ...`). Fix the JSON and rerun until it prints `valid`. Read warnings too; remove ignored scene fields on visual steps and check unconnected flows rather than treating validation as proof of a good explanation.
-4. Add it to the local library: `python3 "$SKILL_ROOT/scripts/library.py" add "$WORK/course.json"`. The library is `~/explainer` (or `EXPLAINER_HOME`); the first run creates it. The command writes `domains/<meta.id>.json`, refreshes the generated list and prints the path of `player.html`. Adding a course whose `meta.id` already exists replaces that domain, so keep the id stable when recompiling and pick a new id for new content.
-5. Look at it: open the printed `player.html` in a browser, open the new domain, step through at least one lesson and screenshot it. The validator catches broken references and collisions, not a diagram that fails to tell the story.
-6. Tell the user where the library is and that the domain is in it. Only when they ask for a single shareable file, also build `python3 "$SKILL_ROOT/scripts/build.py" "$WORK/course.json" -o "$WORK/<id>.html"`; it works offline from a double-click.
+4. Add it to the local library as a volume of a compendium. Run `python3 "$SKILL_ROOT/scripts/library.py" list` first: it prints every compendium and its volumes. Then `python3 "$SKILL_ROOT/scripts/library.py" add "$WORK/course.json" --compendium <id>`; when no compendium covers the domain yet, add `--title "<domain name>"` to start one. The library is `~/explainer` (or `EXPLAINER_HOME`); the first run creates it. Adding a course whose `meta.id` already exists replaces that volume where it is, so keep the id stable when recompiling and pick a new id for new content.
+5. Look at it: open the printed `player.html` in a browser, open the compendium, open the new volume from its map, step through at least one lesson and screenshot it. The validator catches broken references and collisions, not a diagram that fails to tell the story.
+6. Tell the user where the library is and which compendium the new volume is in. Only when they ask for a single shareable file, also build `python3 "$SKILL_ROOT/scripts/build.py" "$WORK/course.json" -o "$WORK/<id>.html"`; it works offline from a double-click.
 
-## The local library
+## The local library: compendiums and volumes
 
-One folder holds everything a user has compiled: `player.html` and `domains/`. The player lists the domains by category, searches them and opens one on demand, so thousands of domains stay usable.
+One folder holds everything a user has compiled: `player.html` and `domains/`. The unit of the library is the **compendium**: one folder per domain, holding `compendium.json` (the map) and one course JSON per **volume**. The home page lists compendiums; opening one shows its map (every volume, chapter and lesson, with progress and where to continue). Do not scatter small standalone pieces across the library: new material extends the compendium of its domain.
 
-- Set `meta.category` on every course, broad to narrow, 1-3 levels, e.g. `["经济与金融", "金融"]`. Before choosing, run `python3 "$SKILL_ROOT/scripts/library.py" categories` and reuse an existing category when one fits; a new spelling creates a new branch.
-- `meta.description` is what the library card shows and what search matches; write one or two concrete sentences.
-- `library.py sync` rebuilds the list after JSON files were dropped into `domains/` (subfolders allowed), moved or deleted. Invalid files are reported and left out.
-- Never edit `player.html` or the generated `.js` files; `sync` rewrites them.
+```text
+~/explainer/domains/
+  economics-finance/
+    compendium.json          meta, volume order, shared glossary and sources
+    microeconomics.json      a volume: an ordinary course JSON, file name = meta.id
+    macroeconomics.json
+```
+
+- **Where new material goes.** Same subject as an existing volume: recompile that volume with the new chapters or lessons (same `meta.id`). A new subject inside an existing domain: a new volume in that compendium. A new domain: a new compendium (`--compendium <id> --title "<name>"`). A single JSON outside any compendium folder still works and is shown as a compendium of one volume; use that only for a one-off.
+- **`compendium.json`** follows `assets/compendium.schema.json`: `meta` (`id`, `title`, `description`, `lang`, `icon`, `category`), `volumes` in reading order (`id`, optional `requires` listing volumes worth reading first, optional `replaces` listing ids of earlier separate domains whose lessons moved in, so reader progress is carried over), and optional `glossary` and `sources` shared by every volume. Edit it to reorder volumes, set `requires` and add shared terms, then run `library.py sync`.
+- **Define a term once per compendium.** Put terms used by several volumes in the compendium's `glossary`; a volume may keep terms only it uses. The same term in two places is an error.
+- **Link related lessons.** A step may carry `see: {"volume": "<id>", "lesson": "<id>", "label"?}` and shows one button to that lesson; omit `volume` for a lesson in the same file. Use it where a later volume builds on an earlier one, not as decoration. The target must exist or `sync` leaves the volume out and says why.
+- `meta.description` of the compendium and of each volume is what the cards and the map show; write one or two concrete sentences. Lesson titles are what search matches, so make them specific.
+- `meta.category` on the compendium places it on the home page when there are many compendiums.
+- `library.py sync` rebuilds everything after files were dropped in, moved or deleted. Invalid files are reported and left out; `--strict` makes that an error. Never edit `player.html` or the generated `.js` files; `sync` rewrites them.
 
 ## Compiling content into a course
 
@@ -58,7 +69,6 @@ For ideas that are not spatial, give a step a `visual` instead (it replaces the 
 | --- | --- |
 | `cards` | 2-6 parallel items: options, parts, pros and cons |
 | `bars` | comparing real quantities from the source |
-| `chart` | curves and trends on a 0-100 plane: lines, a marked point, a shaded gap |
 | `code` | a short command, config or data sample, with highlighted lines |
 | `quote` | the single sentence to remember |
 | `chart` | curves and trends; give `xAxis`/`yAxis` when the numbers are real, `style: area` or `bars` per series |
@@ -85,4 +95,4 @@ Reuse one `table`, `timeline` or `flow` across consecutive steps and change only
 - Lengths in the schema are hard limits sized to the layout; when the build says a string is too long, shorten the wording rather than splitting it across fields.
 - Body text supports only inline `**bold**`, `*italic*`, `` `code` `` and `[links](https://...)`.
 - Interface labels are built in for `en` and `zh`; other languages fall back to English labels around the course's own text.
-- Reader progress is saved in the browser under `meta.id`; keep the id stable across rebuilds of the same course.
+- Reader progress is saved in the browser under each volume's `meta.id`; keep the id stable across rebuilds. Lesson ids are what the map ticks off, so keep them stable too.

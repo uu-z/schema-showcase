@@ -274,7 +274,7 @@ def route(a, b, via):
 
 def check_meaning(course, errs, warns):
     """Rules the schema cannot express: references, layout collisions, visuals."""
-    seen = set()
+    seen, sees = set(), []
     sources = [x["id"] for x in course.get("sources", [])]
     if len(set(sources)) != len(sources):
         errs.append("sources: duplicate ids")
@@ -334,6 +334,9 @@ def check_meaning(course, errs, warns):
                 for cid in st.get("cite", []):
                     if cid not in sources:
                         errs.append(f"{sp}.cite: '{cid}' is not in the course sources")
+                see = st.get("see")
+                if see and see.get("volume", course["meta"]["id"]) == course["meta"]["id"]:
+                    sees.append((sp, see["lesson"]))
                 if v and v["type"] == "code" and v["code"].count("\n") > 17:
                     warns.append(f"{sp}.visual.code: more than 18 lines will scroll")
                 scene_keys = [k for k in ("show", "focus", "flows", "badges", "marks") if k in st]
@@ -356,6 +359,9 @@ def check_meaning(course, errs, warns):
                             warns.append(f"{sp}.flows[{i}]: no edge between '{a}' and '{b}'; the token will fly in a straight line")
             if not any_teach:
                 warns.append(f"{lp}: no step has 'teaches', so the takeaways box stays hidden")
+    for sp, target in sees:
+        if target not in seen:
+            errs.append(f"{sp}.see: there is no lesson '{target}' in this file")
 
 
 def validate(course, schema):

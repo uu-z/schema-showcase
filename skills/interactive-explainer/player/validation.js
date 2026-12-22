@@ -67,7 +67,7 @@ function visual(v,p){
   }
 }
 function meaning(data){
-  var sources=new Set(),terms=new Set();
+  var sources=new Set(),terms=new Set(),sees=[];
   (data.sources||[]).forEach(function(x){if(sources.has(x.id))fail('sources','duplicate source id');sources.add(x.id);});
   (data.glossary||[]).forEach(function(g){if(terms.has(g.term))fail('glossary','duplicate term');terms.add(g.term);});
   var lessons=new Set(),heights={server:72,building:104,box:36,tile:8,wall:56,device:52,database:46,person:50,cloud:68,doc:46};
@@ -95,6 +95,7 @@ function meaning(data){
     l.steps.forEach(function(st,si){
       var p=path+'.steps['+si+']',v=st.visual;
       (st.cite||[]).forEach(function(id){if(!sources.has(id))fail(p+'.cite','unknown source');});
+      if(st.see&&(!st.see.volume||st.see.volume===data.meta.id))sees.push([p,st.see.lesson]);
       if(v)visual(v,p+'.visual');
       if(!l.scene&&!v)fail(p,'step needs a visual');
       if(v&&v.type==='quiz'&&v.answer>=v.options.length)fail(p,'quiz answer outside options');
@@ -107,6 +108,7 @@ function meaning(data){
       (st.flows||[]).forEach(function(f){f.path.forEach(function(id){if(!nodes.has(id)||!shown.has(id))fail(p+'.flows','unknown or hidden node');});});
     });
   });});
+  sees.forEach(function(x){if(!lessons.has(x[1]))fail(x[0]+'.see','unknown lesson');});
 }
 return function(data){check(data,schema,'course');meaning(data);return data;};
 });

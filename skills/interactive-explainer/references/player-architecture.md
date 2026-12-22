@@ -4,7 +4,7 @@
 
 The repository is a dependency-free monorepo. `packages/protocol`, `packages/compiler` and `packages/player` expose canonical files inside the installable skill through symlinks. The skill remains self-contained when copied outside the repository; it never relies on those monorepo aliases. `projects/` holds project configurations referencing content, not forks of the player.
 
-`workspace.json` lists project configuration paths. Each project specifies a unique `id` and a JSON `source` path relative to that configuration. Each artifact also needs a distinct `meta.id` for progress isolation. The workspace compiler validates all sources before generating one shared `player.html`, project JSON files and a `projects.json` index.
+`workspace.json` lists project configuration paths. Each project has a unique `id` and a `source` path to a compendium folder (`compendium.json` plus volume JSON files) whose `meta.id` equals the project id. The workspace build copies every compendium into one library folder and runs `library.py sync --strict`, so one invalid volume fails the build before anything is published.
 
 ## Runtime modules
 
@@ -14,7 +14,8 @@ kernel — registration, validated mount, disposal
   ├─ loader — embedded data, local files, same-origin HTTP
   ├─ ui — navigation, state, presentation shell
   ├─ scene — isometric geometry and animation
-  └─ visual:* — cards, bars, code, chart, quote, quiz
+  ├─ library — compendium index, domain map, on-demand volumes, progress carry-over
+  └─ visual:* — cards, bars, code, chart, table, formula, calc, timeline, flow, quote, quiz
 ```
 
 `build.py` bundles trusted JavaScript modules into the generic HTML shell. No external module requests or runtime dependencies are needed. `Explainer.define(name, factory)` rejects duplicate registrations; `create(name, context)` resolves a module or fails explicitly. The UI resolves scene and visual modules rather than knowing a project's subject. JSON cannot register executable plugins.
@@ -35,7 +36,6 @@ For an embedded offline artifact, retain the existing command with a course inpu
 
 ```bash
 python3 scripts/build_workspace.py --out /tmp/knowledge-output
-python3 scripts/build_workspace.py --out /tmp/knowledge-output --offline
 ```
 
 Changing the shared player updates every project that uses that deployed base. Previously downloaded embedded HTML must be rebuilt to receive updates; it cannot update itself offline.

@@ -1,0 +1,36 @@
+{
+ "version": 1,
+ "meta": {
+  "id": "computing",
+  "title": "计算机基础",
+  "description": "网络、软件工程、运维和人工智能四卷：软件从写出来、发出去、跑起来到学会思考的主干知识。",
+  "lang": "zh",
+  "icon": "🖥️",
+  "category": [
+   "计算机"
+  ]
+ },
+ "volumes": [
+  {
+   "id": "networking",
+   "replaces": [
+    "url-to-page"
+   ]
+  },
+  {
+   "id": "software-engineering"
+  },
+  {
+   "id": "operations",
+   "requires": [
+    "software-engineering"
+   ],
+   "replaces": [
+    "incident-postmortem"
+   ]
+  },
+  {
+   "id": "ai"
+  }
+ ]
+}
