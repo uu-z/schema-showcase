@@ -36,7 +36,7 @@ Do not force an isometric scene onto non-spatial knowledge. A lesson without a s
 1. Check source coverage and factual fidelity separately from structural validation.
 2. Run `build.py`, fix errors in the JSON, and inspect every warning. A valid schema does not prove an accurate explanation.
 3. Open the generated HTML, navigate through representative scenes and visuals, and check labels, transitions and quizzes. If no browser is available, disclose that visual review was not performed.
-4. Deliver the editable JSON and self-contained HTML under the artifact id. Include a short note stating the source used, hypothetical examples, omitted scope and any unperformed checks. Do not deliver a placeholder path or claim the viewer is publicly hosted.
+4. Add the validated JSON to the local library with `library.py add` and report the library path; build a self-contained HTML only when a single shareable file is requested. Include a short note stating the source used, hypothetical examples, omitted scope and any unperformed checks. Do not deliver a placeholder path or claim the viewer is publicly hosted.
 
 The reusable skill is installed once; each source produces a new JSON/HTML pair. Neither generation nor playback requires modifying the installed player.
 ## Choosing among the newer representations

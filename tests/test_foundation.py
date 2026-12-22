@@ -209,9 +209,9 @@ Explainer.destroy();assert.equal(disposed,2);assert.equal(Explainer.mounted(),fa
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(len(list(Path(tmp).rglob("*.html"))), 1)
             self.assertEqual({p.stem for p in (Path(tmp) / "domains").glob("*.json")}, {p.stem for p in DOMAINS})
-            for path in DOMAINS:  # the committed examples/ folder is exactly this build
-                self.assertEqual((Path(tmp) / "domains" / path.name).read_bytes(), (ROOT / "examples/domains" / path.name).read_bytes())
-            self.assertEqual((Path(tmp) / "player.html").read_bytes(), (ROOT / "examples/player.html").read_bytes())
+            for path in DOMAINS:  # the committed public/library folder is exactly this build
+                self.assertEqual((Path(tmp) / "domains" / path.name).read_bytes(), (ROOT / "public/library/domains" / path.name).read_bytes())
+            self.assertEqual((Path(tmp) / "player.html").read_bytes(), (ROOT / "public/library/player.html").read_bytes())
 
     def test_script_closing_text_cannot_escape_embedded_json(self):
         course = copy.deepcopy(self.course)

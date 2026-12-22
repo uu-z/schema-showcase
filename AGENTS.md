@@ -28,3 +28,4 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+- The TanStack app at the repository root (`src/`, `public/`) exists only to show `public/library/player.html` in the Lovable preview; it holds no player or course logic. Why: the skill stays dependency-free and the preview shows exactly what a local install produces.
