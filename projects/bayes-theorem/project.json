@@ -1,0 +1,11 @@
+{
+  "id": "bayes-theorem",
+  "title": "贝叶斯定理",
+  "category": [
+    "数学",
+    "概率统计"
+  ],
+  "lang": "zh",
+  "source": "../../skills/interactive-explainer/domains/bayes-theorem.json",
+  "sourceText": "source.md"
+}

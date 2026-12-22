@@ -39,3 +39,16 @@ Do not force an isometric scene onto non-spatial knowledge. A lesson without a s
 4. Deliver the editable JSON and self-contained HTML under the artifact id. Include a short note stating the source used, hypothetical examples, omitted scope and any unperformed checks. Do not deliver a placeholder path or claim the viewer is publicly hosted.
 
 The reusable skill is installed once; each source produces a new JSON/HTML pair. Neither generation nor playback requires modifying the installed player.
+## Choosing among the newer representations
+
+| The source has | Use |
+| --- | --- |
+| a formula whose behaviour is the point | `formula` to state it, then `calc` to let the reader move it |
+| a statement, schedule or side-by-side comparison | `table`, stepping `highlight` through the rows |
+| dated or ordered events | `timeline`, stepping `current` |
+| if/then branches or a cause chain | `flow`, stepping `active` |
+| real measured series | `chart` with `xAxis`/`yAxis` |
+| defined terms | course-level `glossary` |
+| one or more source documents | course-level `sources` and `cite` on each step |
+
+Numbers shown in a `calc`, `table` or body text must come from the source or be computed from the stated formula. When numbers are made up to demonstrate a mechanism, say so in the step.

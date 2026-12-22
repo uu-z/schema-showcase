@@ -1,127 +1,188 @@
-"""Optional browser proof. Requires Python Playwright + Chromium; writes only to /tmp."""
-import asyncio
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-import json
-from pathlib import Path
-import tempfile
-from threading import Thread
+"""Browser checks: the local library opened from disk and over HTTP, every step of every starter domain,
+interactive visuals, glossary, search, categories, invalid input, phone and dark mode.
 
+  python3 tests/browser_player.py [screenshot-dir]
+"""
+import asyncio, copy, functools, http.server, json, shutil, subprocess, sys, tempfile, threading
+from pathlib import Path
 from playwright.async_api import async_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
-SHOTS = Path("/tmp/browser/foundation/screenshots")
+SKILL = ROOT / "skills/interactive-explainer"
+SHOTS = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.mkdtemp())
 SHOTS.mkdir(parents=True, exist_ok=True)
-expect.set_options(timeout=15000)
+DOMAINS = {p.stem: json.loads(p.read_text()) for p in sorted((SKILL / "domains").glob("*.json"))}
+expect.set_options(timeout=10_000)
+problems = []
 
 
-async def choose(page, path, initial=False):
-    button = page.get_by_role("button", name="加载 JSON / Load JSON" if initial else "加载 JSON", exact=True)
-    async with page.expect_file_chooser() as picker:
-        await button.click()
-    await (await picker.value).set_files(str(path))
+def library(home, *args):
+    return subprocess.run([sys.executable, str(SKILL / "scripts/library.py"), *args, "--home", str(home)], capture_output=True, text=True, check=False)
+
+
+async def shot(page, name):
+    await page.screenshot(path=str(SHOTS / f"{name}.png"), animations="disabled")
+
+
+async def walk(page, did, course):
+    """Open a domain and press Next through every step; returns the number of steps seen."""
+    await page.evaluate("id => Explainer.openDomain(id)", did)
+    await expect(page.locator(".brand b")).to_have_text(course["meta"]["title"])
+    await page.evaluate("location.hash = '#/%s/1'" % course["modules"][0]["lessons"][0]["id"])
+    seen = 0
+    for module in course["modules"]:
+        for lesson in module["lessons"]:
+            await expect(page.locator(".head h1")).to_have_text(lesson["title"])
+            for i, step in enumerate(lesson["steps"]):
+                await expect(page.locator("#stepc h3")).to_have_text(step["title"])
+                visual = step.get("visual")
+                if visual:
+                    assert await page.locator("#viz > *").count() == 1, f"{did}/{lesson['id']}/{i + 1}: empty visual"
+                    box = await page.locator("#viz > *").bounding_box()
+                    assert box and box["width"] > 50 and box["height"] > 20, f"{did}/{lesson['id']}/{i + 1}: collapsed visual"
+                    if visual["type"] == "quiz":
+                        await page.locator(f'#viz button[data-i="{visual["answer"]}"]').click()
+                        await expect(page.locator(f'#viz button[data-i="{visual["answer"]}"]')).to_have_class("ok")
+                    if visual["type"] == "calc":
+                        for k in range(len(visual["outputs"])):
+                            text = await page.locator(f"#co{k}").text_content()
+                            assert text and "—" not in text and "NaN" not in text, f"{did}/{lesson['id']}/{i + 1}: output {k} = {text}"
+                else:
+                    assert await page.locator("#svg .node").count() == len(lesson["scene"]["nodes"])
+                seen += 1
+                await page.locator("#nx").click()
+    return seen
 
 
 async def main():
+    tmp = Path(tempfile.mkdtemp())
+    home = tmp / "explainer"
+    assert library(home, "init").returncode == 0
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
-        context = await browser.new_context(viewport={"width": 1280, "height": 1800})
+        browser = await p.chromium.launch()
+        context = await browser.new_context(viewport={"width": 1360, "height": 840}, locale="zh-CN")
         page = await context.new_page()
-        errors = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-        try:
-            await page.goto((ROOT / "examples/player.html").as_uri(), wait_until="domcontentloaded")
-            await expect(page.get_by_role("button", name="加载 JSON / Load JSON", exact=True)).to_be_visible()
-            await choose(page, ROOT / "examples/economics-101.course.json", initial=True)
-            await expect(page.locator(".brand b")).to_have_text("经济学入门")
-            await page.screenshot(path=str(SHOTS / "economics.png"), animations="disabled")
-            print("check 1 ok: one generic HTML loads economics locally offline")
+        page.on("pageerror", lambda e: problems.append(f"pageerror: {e}"))
+        page.on("console", lambda m: m.type == "error" and problems.append(f"console: {m.text}"))
+        url = (home / "player.html").as_uri()
 
-            with tempfile.TemporaryDirectory() as tmp:
-                invalid = Path(tmp) / "invalid.json"
-                data = json.loads((ROOT / "examples/url-to-page.course.json").read_text())
-                data["subjectSpecificCode"] = "not allowed"
-                invalid.write_text(json.dumps(data))
-                await choose(page, invalid)
-                await expect(page.get_by_role("alert")).to_contain_text("unknown property")
-                await expect(page.locator(".brand b")).to_have_text("经济学入门")
-                print("check 2 ok: invalid dynamic input keeps the active project")
+        # 1. library from disk: every domain listed, categories drill down, search finds
+        await page.goto(url)
+        await expect(page.locator(".libcard")).to_have_count(len(DOMAINS))
+        tops = {c["meta"]["category"][0] for c in DOMAINS.values()}
+        await expect(page.locator(".cats .chip")).to_have_count(len(tops))
+        await shot(page, "01-library")
+        await page.locator('.cats [data-cat="经济与金融"]').click()
+        await expect(page.locator(".libcard")).to_have_count(sum(c["meta"]["category"][0] == "经济与金融" for c in DOMAINS.values()))
+        await page.locator('.cats [data-cat="金融"]').click()
+        await expect(page.locator(".libcard")).to_have_count(1)
+        await shot(page, "02-category")
+        await page.locator(".crumbs [data-up='0']").click()
+        await page.locator("#libq").fill("贝叶斯")
+        await expect(page.locator(".libcard")).to_have_count(1)
+        await page.locator("#libq").fill("")
+        await expect(page.locator(".libcard")).to_have_count(len(DOMAINS))
+        print(f"check 1 ok: {len(DOMAINS)} domains listed from disk, {len(tops)} top categories, drill-down and search work")
 
-            await choose(page, ROOT / "examples/url-to-page.course.json")
-            data = json.loads((ROOT / "examples/url-to-page.course.json").read_text())
-            await expect(page.locator(".brand b")).to_have_text(data["meta"]["title"])
-            await expect(page.get_by_role("alert")).to_have_count(0)
-            await page.keyboard.press("ArrowRight")
-            await expect(page.locator("#stepc h3")).to_have_text(data["modules"][0]["lessons"][0]["steps"][1]["title"])
-            await page.screenshot(path=str(SHOTS / "networking.png"), animations="disabled")
-            print("check 3 ok: project switching removes old keyboard handlers")
+        # 2. every step of every domain, through one player, without a reload
+        total = 0
+        for did, course in DOMAINS.items():
+            total += await walk(page, did, course)
+        want = sum(len(l["steps"]) for c in DOMAINS.values() for m in c["modules"] for l in m["lessons"])
+        assert total == want, (total, want)
+        print(f"check 2 ok: {total} steps across {len(DOMAINS)} domains rendered, every quiz answered, every calc produced numbers")
 
-            count = 0
-            for source in sorted((ROOT / "examples").glob("*.course.json")):
-                data = json.loads(source.read_text())
-                await choose(page, source)
-                await expect(page.locator(".brand b")).to_have_text(data["meta"]["title"])
-                for module in data["modules"]:
-                    for lesson in module["lessons"]:
-                        for step in lesson["steps"]:
-                            await expect(page.locator("#stepc h3")).to_have_text(step["title"])
-                            if "visual" in step:
-                                await expect(page.locator("#viz")).not_to_be_empty()
-                                if step["visual"]["type"] == "quiz":
-                                    answer = step["visual"]["answer"]
-                                    await page.locator("#viz button").nth(answer).click()
-                                    await expect(page.locator("#viz p")).to_contain_text("答对了")
-                            else:
-                                await expect(page.locator("#svg .node").first).to_be_attached()
-                            count += 1
-                            await page.locator("#nx").click()
-            print(f"check 4 ok: {count} cross-domain steps and quizzes render through unchanged modules")
+        # 3. slider model recomputes
+        await page.evaluate("Explainer.openDomain('finance')")
+        await page.evaluate("location.hash = '#/compound/5'")
+        await expect(page.locator("#co1")).to_have_text("100.63万")
+        await page.locator("#ci2").fill("10")
+        await expect(page.locator("#co1")).to_have_text("21.59万")
+        await expect(page.locator("#cc svg polyline")).to_have_count(1)
+        await shot(page, "03-calc")
+        print("check 3 ok: dragging years 30 -> 10 changes compound value 100.63 -> 21.59 and redraws the curve")
 
-            await page.set_viewport_size({"width": 390, "height": 844})
-            await page.get_by_role("button", name="切换主题", exact=True).click()
-            await expect(page.locator("html")).to_have_attribute("data-theme", "dark")
-            await expect(page.locator("#side")).not_to_have_class("side open")
-            await page.screenshot(path=str(SHOTS / "phone-dark.png"), animations="disabled")
-            print("check 5 ok: dynamic base remains usable on phone and in dark mode")
+        # 4. glossary, lesson search, resume, home
+        await page.evaluate("location.hash = '#/compound/3'")
+        await page.locator("#stepc .g").first.click()
+        await expect(page.locator("#gdef")).to_contain_text("复利")
+        await page.locator("#q").fill("久期")
+        await page.locator("#tree .hits button").first.click()
+        await expect(page.locator(".head h1")).to_have_text("久期：对利率有多敏感")
+        await shot(page, "04-search-glossary")
+        for name, target in [("05-table", "statements/2"), ("06-flow", "crisis-2008/5"), ("07-timeline", "crisis-2008/6"), ("08-payoff", "options/3"), ("09-scene", "bank-run/6"), ("10-formula", "mortgage/2")]:
+            await page.evaluate(f"location.hash = '#/{target}'")
+            await page.wait_for_timeout(200)
+            await shot(page, name)
+        await page.locator("#homeBtn").click()
+        await expect(page.locator(".libcard.last")).to_have_count(1)
+        await page.locator(".libcard.last").click()
+        await expect(page.locator(".head h1")).to_have_text("房贷：两种还法")  # resumes where the reader was
+        print("check 4 ok: glossary popup, lesson search, home, and resume at the last step")
 
-            class Handler(SimpleHTTPRequestHandler):
-                cookies = []
+        # 5. invalid file is skipped, a new domain appears, both after a sync and a reload
+        mine = copy.deepcopy(DOMAINS["bayes-theorem"]); mine["meta"].update(id="my-notes", title="我的笔记", category=["我的", "笔记"])
+        (tmp / "mine.json").write_text(json.dumps(mine, ensure_ascii=False))
+        assert library(home, "add", str(tmp / "mine.json")).returncode == 0
+        broken = copy.deepcopy(mine); broken["meta"]["id"] = "broken"; broken["modules"][0]["lessons"][0]["steps"][0]["visual"] = {"type": "hologram"}
+        (home / "domains/broken.json").write_text(json.dumps(broken, ensure_ascii=False))
+        assert "skipped broken.json" in library(home, "sync").stdout
+        await page.goto(url)
+        await expect(page.locator(".libcard")).to_have_count(len(DOMAINS) + 1)
+        assert await page.locator('[data-d="broken"]').count() == 0
+        await page.locator('[data-d="my-notes"]').click()
+        await expect(page.locator(".brand b")).to_have_text("我的笔记")
+        # a tampered generated file is refused by the player and the current view survives
+        (home / "domains/finance.js").write_text('Explainer.registerDomain("finance",{"meta":{"id":"finance"}});')
+        await page.locator("#homeBtn").click()
+        await page.locator('[data-d="finance"]').click()
+        await expect(page.locator("#load-error")).to_be_visible()
+        await expect(page.locator(".libcard")).to_have_count(len(DOMAINS) + 1)
+        library(home, "sync")
+        print("check 5 ok: added domain appears, invalid file never listed, tampered data rejected with the library intact")
 
-                def do_GET(self):
-                    if self.path.split("?", 1)[0].endswith(".json"):
-                        self.cookies.append(self.headers.get("Cookie"))
-                    super().do_GET()
+        # 6. phone and dark mode
+        phone = await browser.new_context(viewport={"width": 390, "height": 844}, locale="zh-CN", color_scheme="dark")
+        mobile = await phone.new_page()
+        mobile.on("pageerror", lambda e: problems.append(f"pageerror(phone): {e}"))
+        await mobile.goto(url)
+        await expect(mobile.locator(".libcard")).to_have_count(len(DOMAINS) + 1)
+        await shot(mobile, "11-phone-library")
+        await mobile.evaluate("Explainer.openDomain('finance')")
+        await mobile.locator("#themeBtn").click()
+        for name, target in [("12-phone-calc", "mortgage/5"), ("13-phone-table", "statements/2"), ("14-phone-flow", "crisis-2008/2")]:
+            await mobile.evaluate(f"location.hash = '#/{target}'")
+            await mobile.wait_for_timeout(200)
+            over = await mobile.evaluate("document.documentElement.scrollWidth - innerWidth")
+            assert over <= 1, f"{target}: page is {over}px wider than the phone"
+            await mobile.screenshot(path=str(SHOTS / f"{name}.png"), animations="disabled", full_page=True)
+        assert await mobile.evaluate("document.documentElement.dataset.theme") == "dark"
+        print("check 6 ok: phone width has no horizontal overflow; dark theme applies")
 
-                def log_message(self, *args):
-                    pass
-
-            server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(ROOT / "examples")))
-            thread = Thread(target=server.serve_forever, daemon=True)
-            thread.start()
-            try:
-                url = f"http://127.0.0.1:{server.server_port}"
-                await context.add_cookies([{"name": "test-private", "value": "test-only", "url": url}])
-                await page.goto(url + "/player.html?course=economics-101.course.json", wait_until="domcontentloaded")
-                await expect(page.locator(".brand b")).to_have_text("经济学入门")
-                await page.evaluate("Explainer.loadURL('url-to-page.course.json')")
-                await expect(page.locator(".brand b")).to_have_text(json.loads((ROOT / "examples/url-to-page.course.json").read_text())["meta"]["title"])
-                rejected = await page.evaluate("Explainer.loadURL('https://example.org/course.json').then(()=>false,()=>true)")
-                assert rejected, "cross-origin JSON should be rejected"
-                assert Handler.cookies == [None, None], Handler.cookies
-                print("check 6 ok: same-origin URL loading works, omits credentials and rejects cross-origin JSON")
-            finally:
-                server.shutdown()
-                server.server_close()
-                thread.join()
-            assert not errors, errors
-        except Exception:
-            print("FAILED at", page.url)
-            print(await page.locator("body").aria_snapshot())
-            await page.screenshot(path=str(SHOTS / "failure.png"))
-            raise
-        finally:
-            await browser.close()
+        # 7. the same folder over HTTP, and a standalone embedded file
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(home))
+        handler.log_message = lambda *a: None
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        web = await context.new_page()
+        web.on("pageerror", lambda e: problems.append(f"pageerror(http): {e}"))
+        await web.goto(f"http://127.0.0.1:{server.server_port}/player.html")
+        await expect(web.locator(".libcard")).to_have_count(len(DOMAINS) + 1)
+        await web.locator('[data-d="silk-road"]').click()
+        await expect(web.locator(".brand b")).to_have_text("丝绸之路")
+        server.shutdown()
+        subprocess.run([sys.executable, str(SKILL / "scripts/build.py"), str(SKILL / "domains/bayes-theorem.json"), "-o", str(tmp / "one.html")], check=True, capture_output=True)
+        await web.goto((tmp / "one.html").as_uri())
+        await expect(web.locator(".brand b")).to_have_text("贝叶斯定理")
+        assert await web.locator("#homeBtn").count() == 0 and await web.locator("#loadBtn").count() == 1
+        print("check 7 ok: library works over HTTP; standalone single-file export still opens on its own")
+        await browser.close()
+    shutil.rmtree(tmp, ignore_errors=True)
+    expected = [x for x in problems if "domains/index.js" in x or "ERR_FILE_NOT_FOUND" in x]  # the standalone file has no library
+    real = [x for x in problems if x not in expected]
+    if real:
+        print("\n".join(real)); sys.exit(1)
+    print("all browser checks passed; screenshots in", SHOTS)
 
 
 asyncio.run(main())

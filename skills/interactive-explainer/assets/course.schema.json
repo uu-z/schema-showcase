@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://interactive-explainer/course/v1",
   "title": "Interactive explainer course",
-  "description": "A course of modules > lessons > steps. Each lesson owns one isometric scene; each step tells the scene what to show, or swaps in a card/chart/code/quote/quiz visual.",
+  "description": "A course of modules > lessons > steps. Each lesson may own one isometric scene; each step tells the scene what to show, or swaps in a visual (cards, bars, chart, table, formula, calc, timeline, flow, code, quote, quiz).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -58,6 +58,17 @@
         "authorUrl": {
           "type": "string",
           "pattern": "^https?://"
+        },
+        "category": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "description": "Where the domain sits in the library, broad to narrow, e.g. [\"经济与金融\", \"金融\"]. Reuse existing category names so domains group together."
         }
       }
     },
@@ -92,6 +103,58 @@
             "items": {
               "$ref": "#/$defs/lesson"
             }
+          }
+        }
+      }
+    },
+    "glossary": {
+      "type": "array",
+      "maxItems": 80,
+      "description": "Terms defined once for the whole course. Each term becomes tappable where it appears in step body text.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "term",
+          "def"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 24
+          },
+          "def": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 40,
+      "description": "Source documents steps can cite.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
           }
         }
       }
@@ -451,6 +514,14 @@
         "visual": {
           "$ref": "#/$defs/visual",
           "description": "Replaces the scene for this step. Required on every step of a lesson without a scene."
+        },
+        "cite": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "Ids from the course-level sources this step is based on."
         }
       }
     },
@@ -553,7 +624,7 @@
             "type",
             "lines"
           ],
-          "description": "Line chart on a 0-100 by 0-100 plane: curves, trends, supply and demand, trade-offs.",
+          "description": "Line chart. Without xAxis/yAxis the plane is 0-100 by 0-100 with no tick labels (shapes, trade-offs). With axes, coordinates are real values and ticks are labelled.",
           "properties": {
             "type": {
               "const": "chart"
@@ -592,18 +663,24 @@
                   "points": {
                     "type": "array",
                     "minItems": 2,
-                    "maxItems": 12,
+                    "maxItems": 40,
                     "items": {
                       "type": "array",
                       "minItems": 2,
                       "maxItems": 2,
                       "items": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 100
+                        "type": "number"
                       }
                     },
-                    "description": "[x, y] pairs, each 0-100, left to right. The label is drawn at the last point."
+                    "description": "[x, y] pairs, left to right, inside the axis ranges (0-100 when no axis is given). The label is drawn at the last point."
+                  },
+                  "style": {
+                    "enum": [
+                      "line",
+                      "area",
+                      "bars"
+                    ],
+                    "description": "area fills down to zero (or the axis minimum); bars draws one bar per point."
                   }
                 }
               }
@@ -622,14 +699,10 @@
                 ],
                 "properties": {
                   "x": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
+                    "type": "number"
                   },
                   "y": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 100
+                    "type": "number"
                   },
                   "label": {
                     "type": "string",
@@ -648,14 +721,10 @@
               "description": "Shaded vertical strip between two x values, e.g. a shortage or surplus.",
               "properties": {
                 "from": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
+                  "type": "number"
                 },
                 "to": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 100
+                  "type": "number"
                 },
                 "label": {
                   "type": "string",
@@ -665,6 +734,373 @@
                   "$ref": "#/$defs/tone"
                 }
               }
+            },
+            "xAxis": {
+              "$ref": "#/$defs/axis"
+            },
+            "yAxis": {
+              "$ref": "#/$defs/axis"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "headers",
+            "rows"
+          ],
+          "description": "Rows and columns: statements, schedules, side-by-side comparisons. Every row has one cell per header. Number-like cells align right.",
+          "properties": {
+            "type": {
+              "const": "table"
+            },
+            "caption": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "headers": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 6,
+              "items": {
+                "type": "string",
+                "maxLength": 18
+              }
+            },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 6,
+                "items": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              }
+            },
+            "highlight": {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "description": "0-based row numbers this step is about."
+            },
+            "total": {
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "description": "0-based rows drawn as totals (bold, ruled)."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "formula"
+          ],
+          "description": "One formula, what each symbol means, and a worked substitution.",
+          "properties": {
+            "type": {
+              "const": "formula"
+            },
+            "formula": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "Shown large. ^x or ^(…) is raised, _x or _(…) is lowered."
+            },
+            "vars": {
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sym",
+                  "text"
+                ],
+                "properties": {
+                  "sym": {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 48
+                  }
+                }
+              }
+            },
+            "example": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "The formula with real numbers substituted."
+            },
+            "result": {
+              "type": "string",
+              "maxLength": 40
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "inputs",
+            "outputs"
+          ],
+          "description": "Interactive model: the reader drags 1-3 sliders and the outputs recompute. Use when the source gives a formula and the insight is how the result moves.",
+          "properties": {
+            "type": {
+              "const": "calc"
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "inputs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label",
+                  "min",
+                  "max",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/var"
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "step": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 6
+                  }
+                }
+              }
+            },
+            "outputs": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "expr"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/var",
+                    "description": "Lets later outputs and the curve reuse this value."
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 18
+                  },
+                  "expr": {
+                    "$ref": "#/$defs/expr"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 6
+                  },
+                  "digits": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "tone": {
+                    "$ref": "#/$defs/tone"
+                  }
+                }
+              }
+            },
+            "curve": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "x",
+                "expr"
+              ],
+              "description": "Plots expr while the input named by x sweeps its range; a dot marks the current value.",
+              "properties": {
+                "x": {
+                  "$ref": "#/$defs/var"
+                },
+                "expr": {
+                  "$ref": "#/$defs/expr"
+                },
+                "xLabel": {
+                  "type": "string",
+                  "maxLength": 16
+                },
+                "yLabel": {
+                  "type": "string",
+                  "maxLength": 16
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "events"
+          ],
+          "description": "Dated events in order: history, incidents, schedules.",
+          "properties": {
+            "type": {
+              "const": "timeline"
+            },
+            "events": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "date",
+                  "title"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "maxLength": 14
+                  },
+                  "t": {
+                    "type": "number",
+                    "description": "Sortable position (year, minutes…). When every event has one, they must be in order."
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 90
+                  },
+                  "tone": {
+                    "$ref": "#/$defs/tone"
+                  }
+                }
+              }
+            },
+            "current": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "0-based event this step has reached; later events are dimmed."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "nodes",
+            "links"
+          ],
+          "description": "Branching diagram drawn top to bottom: decisions, troubleshooting, cause chains. No cycles; every node is linked.",
+          "properties": {
+            "type": {
+              "const": "flow"
+            },
+            "nodes": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "text"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 24
+                  },
+                  "tone": {
+                    "$ref": "#/$defs/tone"
+                  }
+                }
+              }
+            },
+            "links": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 14,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "properties": {
+                  "from": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "to": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 10
+                  }
+                }
+              }
+            },
+            "active": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "description": "Nodes this step is about; the rest dim."
             }
           }
         },
@@ -753,6 +1189,46 @@
           }
         }
       ]
+    },
+    "var": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "maxLength": 12,
+      "description": "Variable name usable in expressions."
+    },
+    "expr": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Arithmetic expression: numbers, declared variables, + - * / ^ ( ), and min max pow ln exp sqrt abs round. Not JavaScript."
+    },
+    "axis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "ticks": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "number"
+          }
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 6
+        }
+      },
+      "description": "Real-unit axis. Tick labels are drawn; ticks default to round values."
     }
   }
 }

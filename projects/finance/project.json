@@ -1,0 +1,11 @@
+{
+  "id": "finance",
+  "title": "金融：从复利到金融危机",
+  "category": [
+    "经济与金融",
+    "金融"
+  ],
+  "lang": "zh",
+  "source": "../../skills/interactive-explainer/domains/finance.json",
+  "sourceText": "source.md"
+}

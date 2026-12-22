@@ -13,7 +13,7 @@ html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:14px/1.6 ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",monospace;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 a{color:inherit}
-#app{display:flex;flex-direction:column;height:100dvh}
+#app{display:flex;flex-direction:column;height:100dvh;overflow:auto}
 .empty{margin:20vh auto;max-width:480px;padding:0 24px;text-align:center}
 .top{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-size:17px;min-width:0}
@@ -116,6 +116,85 @@ pre.code span.hl{background:rgba(207,227,176,.2);box-shadow:inset 3px 0 0 var(--
 .quiz button{display:block;width:100%;text-align:left;padding:10px 14px;margin-bottom:9px;border:1.5px solid var(--ink);border-radius:10px;background:var(--bg);box-shadow:2px 2px 0 var(--shadow)}
 .quiz button.ok{background:var(--ok);color:#fff}.quiz button.bad{background:var(--bad);color:#fff}
 .quiz p{margin:10px 0 0;font-size:13px;min-height:3em}
+/* library */
+.lib{max-width:1080px;width:100%;margin:0 auto;padding:28px 20px 40px;overflow:auto}
+.lib header{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.lib h1{font-size:26px;margin:0}
+.lib header small{color:var(--mute)}
+.libgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.libcard{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border:1.5px solid var(--ink);border-radius:12px;background:var(--panel);box-shadow:3px 3px 0 var(--shadow)}
+.libcard:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shadow)}
+.libcard.last{background:var(--accent);color:#1d1b18}
+.libcard b{font-size:16px;line-height:1.3}
+.libcard p{margin:0;font-size:12px;color:var(--mute);flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.libcard.last p,.libcard.last small{color:#4a463e}
+.libcard small{font-size:11px;color:var(--mute)}
+.libcard .bar{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
+.libcard .bar i{display:block;height:100%;background:var(--ok)}
+#libq{font:inherit;font-size:13px;color:inherit;width:min(260px,100%);padding:8px 12px;border:1.5px solid var(--ink);border-radius:8px;background:var(--panel)}
+.crumbs{font-size:13px;margin-bottom:10px;color:var(--mute)}
+.crumbs button{text-decoration:underline}
+.crumbs b{color:var(--ink)}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.cats .chip{background:var(--panel);padding:5px 12px;font-size:12.5px;color:var(--ink);border-color:var(--ink)}
+.cats small{font-weight:400;opacity:.6}
+/* search, glossary, sources */
+#q{font:inherit;font-size:12.5px;color:inherit;width:100%;margin:0 0 8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.hits{border:0!important;margin:0!important;padding:0!important}
+.hits small{display:block;color:var(--mute);font-size:11px}
+.nohit{color:var(--mute);font-size:12px;padding:0 8px}
+.g{border-bottom:1.5px dashed var(--mute);cursor:help}
+.gdef:not(:empty){font-size:12.5px;padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--ink);border-radius:6px;background:var(--bg);margin-bottom:8px}
+.cite{font-size:11.5px!important;color:var(--mute)}
+/* table, formula, calc, timeline, flow */
+.tbl h4,.calc h4{margin:0 0 10px;font-size:15px}
+.tbl{overflow:auto;max-height:100%}
+.tbl table{width:100%;border-collapse:collapse;font-size:13px;border:1.5px solid var(--ink);background:var(--bg);box-shadow:3px 3px 0 var(--shadow)}
+.tbl th{text-align:left;padding:7px 12px;background:var(--ink);color:var(--panel);font-size:12px;white-space:nowrap}
+.tbl td{padding:6px 12px;border-top:1px solid var(--line)}
+.tbl th.n{text-align:right}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.hl td{background:var(--accent);color:#1d1b18;font-weight:700}
+.tbl tr.tot td{font-weight:700;border-top:1.5px solid var(--ink)}
+.fml{text-align:center}
+.fml .eq{font-size:clamp(20px,2.8vw,32px);font-weight:700;line-height:1.5;padding:14px 18px;border:1.5px solid var(--ink);border-radius:12px;background:var(--bg);box-shadow:3px 3px 0 var(--shadow)}
+.fml sup,.fml sub{font-size:.62em}
+.fml dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:16px auto 0;max-width:460px;text-align:left;font-size:13px}
+.fml dt{font-weight:700;text-align:right}
+.fml dd{margin:0;color:var(--mute)}
+.fml .ex{margin-top:16px;font-size:14px}
+.fml .ex b{background:var(--accent);color:#1d1b18;padding:1px 8px;border-radius:6px;white-space:nowrap}
+.cgrid{display:grid;gap:18px;grid-template-columns:minmax(190px,.8fr) minmax(0,1.5fr);align-items:center}
+.cgrid>:only-child{grid-column:1/-1;max-width:460px;margin:0 auto;width:100%}
+.cin label{display:block;margin-bottom:12px;font-size:12.5px}
+.cin label span{display:flex;justify-content:space-between;gap:8px}
+.cin input{width:100%;accent-color:var(--ink);margin:4px 0 0}
+.cout{display:grid;gap:8px;margin-top:6px}
+.cout div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 12px;border:1.5px solid var(--ink);border-radius:10px;background:var(--bg);box-shadow:2px 2px 0 var(--shadow);font-size:12.5px}
+.cout b{font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cout b.ok{color:var(--ok)}.cout b.warn{color:var(--warn)}.cout b.bad{color:var(--bad)}
+.tk{fill:none;stroke:var(--grid);stroke-width:1}
+.tl{list-style:none;margin:0;padding:0;max-width:620px!important}
+.tl li{display:grid;grid-template-columns:92px 18px 1fr;gap:0 10px;position:relative;padding-bottom:12px;transition:opacity .3s}
+.tl li.later{opacity:.3}
+.tl time{text-align:right;font-size:12px;font-weight:700;padding-top:1px}
+.tl i{width:12px;height:12px;margin:4px 3px 0;border-radius:50%;border:1.5px solid var(--ink);background:var(--panel);position:relative;z-index:1}
+.tl li:not(:last-child):before{content:"";position:absolute;left:110px;top:8px;bottom:-6px;width:1.5px;background:var(--ink)}
+.tl li.now i{background:var(--accent);box-shadow:0 0 0 3px var(--panel),0 0 0 4.5px var(--ink)}
+.tl li.ok i{background:var(--ok)}.tl li.warn i{background:var(--warn)}.tl li.bad i{background:var(--bad)}
+.tl b{font-size:13.5px}
+.tl p{margin:0;font-size:12px;color:var(--mute)}
+.flow svg{position:static;display:block;width:100%;height:auto;max-height:100%;overflow:visible;color:var(--ink)}
+.flow{display:flex;justify-content:center;max-height:100%}
+.fn rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+.fn .sh{fill:var(--shadow);stroke:none}
+.fn.ok rect:not(.sh){fill:#cfe3b0}.fn.warn rect:not(.sh){fill:#f6dfa4}.fn.bad rect:not(.sh){fill:#f2bdb9}
+.fn text{font-size:13px;font-weight:600;text-anchor:middle;fill:var(--ink)}
+.fn.ok text,.fn.warn text,.fn.bad text{fill:#1d1b18}
+.fl{fill:none;stroke:currentColor;stroke-width:1.6}
+.fll{font-size:11px;text-anchor:middle;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.flow .dim{opacity:.25}
+.flow g{transition:opacity .3s}
 /* timeline */
 .time{padding:10px 14px 12px}
 .time .row{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-bottom:8px}
@@ -157,6 +236,10 @@ pre.code span.hl{background:rgba(207,227,176,.2);box-shadow:inset 3px 0 0 var(--
   .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
   .head h1{font-size:21px}
   .learn{max-height:none}
+  .cgrid{grid-template-columns:minmax(0,1fr)}
+  .stage:has(.calc),.stage:has(.tbl),.stage:has(.tl){height:auto}
+  .stage:has(.calc) .viz,.stage:has(.tbl) .viz,.stage:has(.tl) .viz{position:static}
+  .tl li{grid-template-columns:70px 18px 1fr}.tl li:not(:last-child):before{left:88px}
   .stepc .body{min-height:90px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -185,14 +268,43 @@ var kernel={
     dispose=kernel.create('ui',data);
     if(typeof document!=='undefined'&&typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('explainer:loaded',{detail:{id:data.meta.id}}));
   },
+  mounted:function(){return !!dispose;},
   destroy:function(){if(dispose)dispose();dispose=null;}
 };
 root.Explainer=kernel;
 })(typeof window==='undefined'?globalThis:window);
+/* Safe arithmetic for calc visuals: a parser, never eval. */
+Explainer.define('expr',function(){
+'use strict';
+var FN={min:Math.min,max:Math.max,pow:Math.pow,ln:Math.log,exp:Math.exp,sqrt:Math.sqrt,abs:Math.abs,round:Math.round};
+return function(src,names){
+  var re=/\s*(?:(\d+(?:\.\d+)?)|([A-Za-z_]\w*)|([-+*\/^(),]))/y,toks=[],m,i=0,p=0;
+  src=String(src).replace(/\s+$/,'');
+  while(i<src.length){re.lastIndex=i;m=re.exec(src);if(!m)throw new Error('bad expression near "'+src.slice(i,i+8)+'"');toks.push(m[1]!==undefined?{n:+m[1]}:m[2]?{id:m[2]}:{op:m[3]});i=re.lastIndex;}
+  function peek(o){return p<toks.length&&toks[p].op===o;}
+  function eat(o){if(!peek(o))throw new Error('expected '+o);p++;}
+  function bin(next,ops){return function(){var a=next();while(p<toks.length&&ops[toks[p].op]){a=(function(a,f,b){return function(e){return f(a(e),b(e));};})(a,ops[toks[p++].op],next());}return a;};}
+  function unary(){if(peek('-')){p++;var a=unary();return function(e){return -a(e);};}return power();}
+  function power(){var a=atom();if(peek('^')){p++;var b=unary();return function(e){return Math.pow(a(e),b(e));};}return a;}
+  function atom(){var t=toks[p++];if(!t)throw new Error('unexpected end of expression');
+    if(t.n!==undefined)return function(){return t.n;};
+    if(t.id){
+      if(peek('(')){if(!Object.prototype.hasOwnProperty.call(FN,t.id))throw new Error('unknown function '+t.id);p++;var args=[expr()];while(peek(',')){p++;args.push(expr());}eat(')');return function(e){return FN[t.id].apply(null,args.map(function(f){return f(e);}));};}
+      if(names.indexOf(t.id)<0)throw new Error('unknown variable '+t.id);
+      return function(e){return e[t.id];};}
+    if(t.op==='('){var a=expr();eat(')');return a;}
+    throw new Error('unexpected '+t.op);}
+  var term=bin(unary,{'*':function(a,b){return a*b;},'/':function(a,b){return a/b;}});
+  var expr=bin(term,{'+':function(a,b){return a+b;},'-':function(a,b){return a-b;}});
+  var f=expr();if(p<toks.length)throw new Error('unexpected token in expression');
+  return f;
+};
+});
+
 /* Schema injected by the compiler: one protocol contract for static and dynamic input. */
 Explainer.define('validation',function(){
 'use strict';
-var schema={"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://interactive-explainer/course/v1","title":"Interactive explainer course","description":"A course of modules > lessons > steps. Each lesson owns one isometric scene; each step tells the scene what to show, or swaps in a card/chart/code/quote/quiz visual.","type":"object","additionalProperties":false,"required":["meta","modules"],"properties":{"$schema":{"type":"string"},"version":{"const":1,"description":"Protocol version. Optional; 1 is assumed."},"meta":{"type":"object","additionalProperties":false,"required":["id","title","lang"],"properties":{"id":{"$ref":"#/$defs/id","description":"Slug; also the key reader progress is stored under."},"title":{"type":"string","minLength":1,"maxLength":40},"description":{"type":"string","maxLength":300},"lang":{"type":"string","description":"Language of the content, e.g. en, zh. Interface labels exist for en and zh; others fall back to en."},"icon":{"type":"string","maxLength":4,"description":"One emoji shown beside the title."},"accent":{"$ref":"#/$defs/color"},"author":{"type":"string","maxLength":40},"authorUrl":{"type":"string","pattern":"^https?://"}}},"modules":{"type":"array","minItems":1,"maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["id","title","lessons"],"properties":{"id":{"$ref":"#/$defs/id"},"title":{"type":"string","minLength":1,"maxLength":28},"color":{"$ref":"#/$defs/color"},"lessons":{"type":"array","minItems":1,"maxItems":12,"items":{"$ref":"#/$defs/lesson"}}}}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40},"color":{"enum":["ink","gray","green","blue","purple","orange","red","yellow","teal","pink","paper"]},"tone":{"enum":["ok","warn","bad"]},"token":{"enum":["msg","lock","key","coin","doc","alert","dot"],"description":"msg = readable message, lock = protected message, key, coin = money/value, doc = file, alert = attack/error, dot = generic signal."},"lesson":{"type":"object","additionalProperties":false,"required":["id","title","summary","steps"],"properties":{"id":{"$ref":"#/$defs/id","description":"Unique across the whole course; used in the page link."},"title":{"type":"string","minLength":1,"maxLength":40},"summary":{"type":"string","maxLength":160,"description":"One or two sentences under the title."},"minutes":{"type":"integer","minimum":1,"maximum":60},"level":{"type":"string","maxLength":14},"scene":{"$ref":"#/$defs/scene"},"steps":{"type":"array","minItems":3,"maxItems":12,"items":{"$ref":"#/$defs/step"}}}},"scene":{"type":"object","additionalProperties":false,"required":["nodes"],"properties":{"nodes":{"type":"array","minItems":2,"maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["id","kind","x","y"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"enum":["person","device","server","database","cloud","building","box","tile","doc","wall"],"description":"person = actor; device = screen/phone/app; server = machine/service; database = stored data; cloud = network/third party; building = organisation; box = generic thing; tile = flat platform for an abstract idea (pair with icon); doc = file/record; wall = barrier/filter."},"label":{"type":"string","maxLength":18},"x":{"type":"integer","minimum":0,"maximum":16,"description":"Grid column; +x runs toward the lower right."},"y":{"type":"integer","minimum":0,"maximum":16,"description":"Grid row; +y runs toward the lower left."},"color":{"$ref":"#/$defs/color"},"icon":{"type":"string","maxLength":4,"description":"One emoji drawn on top; best on box and tile."}}}},"edges":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"label":{"type":"string","maxLength":16},"via":{"enum":["x","y","straight"],"description":"Corner of the L-shaped route: x (default) travels along x first, y travels along y first, straight draws a diagonal."},"dashed":{"type":"boolean"},"arrow":{"type":"boolean"}}}},"legend":{"type":"array","maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["token","label"],"properties":{"token":{"$ref":"#/$defs/token"},"color":{"$ref":"#/$defs/color"},"label":{"type":"string","maxLength":24}}}}}},"step":{"type":"object","additionalProperties":false,"required":["short","title","body"],"properties":{"short":{"type":"string","minLength":1,"maxLength":14,"description":"One or two words for the timeline and the Next button."},"title":{"type":"string","minLength":1,"maxLength":48},"tag":{"type":"string","maxLength":12,"description":"Small label such as SETUP, PROBLEM, FIX, RECAP."},"body":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"string","minLength":1,"maxLength":420},"description":"Paragraphs. Inline **bold**, *italic*, `code` and [links](https://…) only."},"teaches":{"type":"string","maxLength":60,"description":"A takeaway; listed under You'll learn and ticked when this step is reached."},"show":{"type":"array","items":{"$ref":"#/$defs/id"},"description":"Node ids visible in this step. Omit to show every node. An edge shows when both its ends do."},"focus":{"type":"array","items":{"$ref":"#/$defs/id"},"description":"Node ids to keep bright; all others dim."},"flows":{"type":"array","maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["path"],"properties":{"path":{"type":"array","minItems":2,"maxItems":8,"items":{"$ref":"#/$defs/id"},"description":"Node ids the token travels through, in order. It follows the edge between each pair."},"token":{"$ref":"#/$defs/token"},"color":{"$ref":"#/$defs/color"},"count":{"type":"integer","minimum":1,"maximum":5},"speed":{"enum":["slow","normal","fast"]}}}},"badges":{"type":"object","additionalProperties":{"type":"string","maxLength":22},"description":"Node id → short speech-bubble text above that node."},"marks":{"type":"object","additionalProperties":{"$ref":"#/$defs/tone"},"description":"Node id → ok / warn / bad status dot."},"stats":{"type":"array","maxItems":3,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"type":"string","maxLength":22},"value":{"type":"string","maxLength":16},"tone":{"$ref":"#/$defs/tone"}}}},"visual":{"$ref":"#/$defs/visual","description":"Replaces the scene for this step. Required on every step of a lesson without a scene."}}},"visual":{"oneOf":[{"type":"object","additionalProperties":false,"required":["type","items"],"properties":{"type":{"const":"cards"},"items":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["title"],"properties":{"title":{"type":"string","maxLength":28},"text":{"type":"string","maxLength":120},"icon":{"type":"string","maxLength":4},"tone":{"$ref":"#/$defs/tone"}}}}}},{"type":"object","additionalProperties":false,"required":["type","items"],"properties":{"type":{"const":"bars"},"unit":{"type":"string","maxLength":8},"items":{"type":"array","minItems":2,"maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"type":"string","maxLength":22},"value":{"type":"number","minimum":0},"display":{"type":"string","maxLength":14,"description":"Text shown instead of value + unit."},"tone":{"$ref":"#/$defs/tone"}}}}}},{"type":"object","additionalProperties":false,"required":["type","lines"],"description":"Line chart on a 0-100 by 0-100 plane: curves, trends, supply and demand, trade-offs.","properties":{"type":{"const":"chart"},"xLabel":{"type":"string","maxLength":16},"yLabel":{"type":"string","maxLength":16},"lines":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["label","points"],"properties":{"label":{"type":"string","maxLength":14},"color":{"$ref":"#/$defs/color"},"dashed":{"type":"boolean","description":"Use for a previous position of a curve, or a limit such as a price cap."},"points":{"type":"array","minItems":2,"maxItems":12,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":100}},"description":"[x, y] pairs, each 0-100, left to right. The label is drawn at the last point."}}}},"points":{"type":"array","maxItems":3,"description":"Labelled markers with guide lines to both axes, e.g. an equilibrium.","items":{"type":"object","additionalProperties":false,"required":["x","y","label"],"properties":{"x":{"type":"number","minimum":0,"maximum":100},"y":{"type":"number","minimum":0,"maximum":100},"label":{"type":"string","maxLength":16}}}},"band":{"type":"object","additionalProperties":false,"required":["from","to"],"description":"Shaded vertical strip between two x values, e.g. a shortage or surplus.","properties":{"from":{"type":"number","minimum":0,"maximum":100},"to":{"type":"number","minimum":0,"maximum":100},"label":{"type":"string","maxLength":12},"tone":{"$ref":"#/$defs/tone"}}}}},{"type":"object","additionalProperties":false,"required":["type","code"],"properties":{"type":{"const":"code"},"code":{"type":"string","maxLength":1200,"description":"At most ~16 lines of ~70 characters."},"highlight":{"type":"array","items":{"type":"integer","minimum":1},"description":"1-based line numbers."}}},{"type":"object","additionalProperties":false,"required":["type","text"],"properties":{"type":{"const":"quote"},"text":{"type":"string","maxLength":140},"by":{"type":"string","maxLength":40}}},{"type":"object","additionalProperties":false,"required":["type","question","options","answer"],"properties":{"type":{"const":"quiz"},"question":{"type":"string","maxLength":140},"options":{"type":"array","minItems":2,"maxItems":4,"items":{"type":"string","maxLength":80}},"answer":{"type":"integer","minimum":0,"description":"0-based index of the correct option."},"explain":{"type":"string","maxLength":200}}}]}}};
+var schema={"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://interactive-explainer/course/v1","title":"Interactive explainer course","description":"A course of modules > lessons > steps. Each lesson may own one isometric scene; each step tells the scene what to show, or swaps in a visual (cards, bars, chart, table, formula, calc, timeline, flow, code, quote, quiz).","type":"object","additionalProperties":false,"required":["meta","modules"],"properties":{"$schema":{"type":"string"},"version":{"const":1,"description":"Protocol version. Optional; 1 is assumed."},"meta":{"type":"object","additionalProperties":false,"required":["id","title","lang"],"properties":{"id":{"$ref":"#/$defs/id","description":"Slug; also the key reader progress is stored under."},"title":{"type":"string","minLength":1,"maxLength":40},"description":{"type":"string","maxLength":300},"lang":{"type":"string","description":"Language of the content, e.g. en, zh. Interface labels exist for en and zh; others fall back to en."},"icon":{"type":"string","maxLength":4,"description":"One emoji shown beside the title."},"accent":{"$ref":"#/$defs/color"},"author":{"type":"string","maxLength":40},"authorUrl":{"type":"string","pattern":"^https?://"},"category":{"type":"array","minItems":1,"maxItems":3,"items":{"type":"string","minLength":1,"maxLength":20},"description":"Where the domain sits in the library, broad to narrow, e.g. [\"经济与金融\", \"金融\"]. Reuse existing category names so domains group together."}}},"modules":{"type":"array","minItems":1,"maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["id","title","lessons"],"properties":{"id":{"$ref":"#/$defs/id"},"title":{"type":"string","minLength":1,"maxLength":28},"color":{"$ref":"#/$defs/color"},"lessons":{"type":"array","minItems":1,"maxItems":12,"items":{"$ref":"#/$defs/lesson"}}}}},"glossary":{"type":"array","maxItems":80,"description":"Terms defined once for the whole course. Each term becomes tappable where it appears in step body text.","items":{"type":"object","additionalProperties":false,"required":["term","def"],"properties":{"term":{"type":"string","minLength":2,"maxLength":24},"def":{"type":"string","minLength":1,"maxLength":180}}}},"sources":{"type":"array","maxItems":40,"description":"Source documents steps can cite.","items":{"type":"object","additionalProperties":false,"required":["id","title"],"properties":{"id":{"$ref":"#/$defs/id"},"title":{"type":"string","minLength":1,"maxLength":80},"url":{"type":"string","pattern":"^https?://"}}}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":40},"color":{"enum":["ink","gray","green","blue","purple","orange","red","yellow","teal","pink","paper"]},"tone":{"enum":["ok","warn","bad"]},"token":{"enum":["msg","lock","key","coin","doc","alert","dot"],"description":"msg = readable message, lock = protected message, key, coin = money/value, doc = file, alert = attack/error, dot = generic signal."},"lesson":{"type":"object","additionalProperties":false,"required":["id","title","summary","steps"],"properties":{"id":{"$ref":"#/$defs/id","description":"Unique across the whole course; used in the page link."},"title":{"type":"string","minLength":1,"maxLength":40},"summary":{"type":"string","maxLength":160,"description":"One or two sentences under the title."},"minutes":{"type":"integer","minimum":1,"maximum":60},"level":{"type":"string","maxLength":14},"scene":{"$ref":"#/$defs/scene"},"steps":{"type":"array","minItems":3,"maxItems":12,"items":{"$ref":"#/$defs/step"}}}},"scene":{"type":"object","additionalProperties":false,"required":["nodes"],"properties":{"nodes":{"type":"array","minItems":2,"maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["id","kind","x","y"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"enum":["person","device","server","database","cloud","building","box","tile","doc","wall"],"description":"person = actor; device = screen/phone/app; server = machine/service; database = stored data; cloud = network/third party; building = organisation; box = generic thing; tile = flat platform for an abstract idea (pair with icon); doc = file/record; wall = barrier/filter."},"label":{"type":"string","maxLength":18},"x":{"type":"integer","minimum":0,"maximum":16,"description":"Grid column; +x runs toward the lower right."},"y":{"type":"integer","minimum":0,"maximum":16,"description":"Grid row; +y runs toward the lower left."},"color":{"$ref":"#/$defs/color"},"icon":{"type":"string","maxLength":4,"description":"One emoji drawn on top; best on box and tile."}}}},"edges":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"label":{"type":"string","maxLength":16},"via":{"enum":["x","y","straight"],"description":"Corner of the L-shaped route: x (default) travels along x first, y travels along y first, straight draws a diagonal."},"dashed":{"type":"boolean"},"arrow":{"type":"boolean"}}}},"legend":{"type":"array","maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["token","label"],"properties":{"token":{"$ref":"#/$defs/token"},"color":{"$ref":"#/$defs/color"},"label":{"type":"string","maxLength":24}}}}}},"step":{"type":"object","additionalProperties":false,"required":["short","title","body"],"properties":{"short":{"type":"string","minLength":1,"maxLength":14,"description":"One or two words for the timeline and the Next button."},"title":{"type":"string","minLength":1,"maxLength":48},"tag":{"type":"string","maxLength":12,"description":"Small label such as SETUP, PROBLEM, FIX, RECAP."},"body":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"string","minLength":1,"maxLength":420},"description":"Paragraphs. Inline **bold**, *italic*, `code` and [links](https://…) only."},"teaches":{"type":"string","maxLength":60,"description":"A takeaway; listed under You'll learn and ticked when this step is reached."},"show":{"type":"array","items":{"$ref":"#/$defs/id"},"description":"Node ids visible in this step. Omit to show every node. An edge shows when both its ends do."},"focus":{"type":"array","items":{"$ref":"#/$defs/id"},"description":"Node ids to keep bright; all others dim."},"flows":{"type":"array","maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["path"],"properties":{"path":{"type":"array","minItems":2,"maxItems":8,"items":{"$ref":"#/$defs/id"},"description":"Node ids the token travels through, in order. It follows the edge between each pair."},"token":{"$ref":"#/$defs/token"},"color":{"$ref":"#/$defs/color"},"count":{"type":"integer","minimum":1,"maximum":5},"speed":{"enum":["slow","normal","fast"]}}}},"badges":{"type":"object","additionalProperties":{"type":"string","maxLength":22},"description":"Node id → short speech-bubble text above that node."},"marks":{"type":"object","additionalProperties":{"$ref":"#/$defs/tone"},"description":"Node id → ok / warn / bad status dot."},"stats":{"type":"array","maxItems":3,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"type":"string","maxLength":22},"value":{"type":"string","maxLength":16},"tone":{"$ref":"#/$defs/tone"}}}},"visual":{"$ref":"#/$defs/visual","description":"Replaces the scene for this step. Required on every step of a lesson without a scene."},"cite":{"type":"array","maxItems":3,"items":{"$ref":"#/$defs/id"},"description":"Ids from the course-level sources this step is based on."}}},"visual":{"oneOf":[{"type":"object","additionalProperties":false,"required":["type","items"],"properties":{"type":{"const":"cards"},"items":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["title"],"properties":{"title":{"type":"string","maxLength":28},"text":{"type":"string","maxLength":120},"icon":{"type":"string","maxLength":4},"tone":{"$ref":"#/$defs/tone"}}}}}},{"type":"object","additionalProperties":false,"required":["type","items"],"properties":{"type":{"const":"bars"},"unit":{"type":"string","maxLength":8},"items":{"type":"array","minItems":2,"maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"type":"string","maxLength":22},"value":{"type":"number","minimum":0},"display":{"type":"string","maxLength":14,"description":"Text shown instead of value + unit."},"tone":{"$ref":"#/$defs/tone"}}}}}},{"type":"object","additionalProperties":false,"required":["type","lines"],"description":"Line chart. Without xAxis/yAxis the plane is 0-100 by 0-100 with no tick labels (shapes, trade-offs). With axes, coordinates are real values and ticks are labelled.","properties":{"type":{"const":"chart"},"xLabel":{"type":"string","maxLength":16},"yLabel":{"type":"string","maxLength":16},"lines":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["label","points"],"properties":{"label":{"type":"string","maxLength":14},"color":{"$ref":"#/$defs/color"},"dashed":{"type":"boolean","description":"Use for a previous position of a curve, or a limit such as a price cap."},"points":{"type":"array","minItems":2,"maxItems":40,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}},"description":"[x, y] pairs, left to right, inside the axis ranges (0-100 when no axis is given). The label is drawn at the last point."},"style":{"enum":["line","area","bars"],"description":"area fills down to zero (or the axis minimum); bars draws one bar per point."}}}},"points":{"type":"array","maxItems":3,"description":"Labelled markers with guide lines to both axes, e.g. an equilibrium.","items":{"type":"object","additionalProperties":false,"required":["x","y","label"],"properties":{"x":{"type":"number"},"y":{"type":"number"},"label":{"type":"string","maxLength":16}}}},"band":{"type":"object","additionalProperties":false,"required":["from","to"],"description":"Shaded vertical strip between two x values, e.g. a shortage or surplus.","properties":{"from":{"type":"number"},"to":{"type":"number"},"label":{"type":"string","maxLength":12},"tone":{"$ref":"#/$defs/tone"}}},"xAxis":{"$ref":"#/$defs/axis"},"yAxis":{"$ref":"#/$defs/axis"}}},{"type":"object","additionalProperties":false,"required":["type","headers","rows"],"description":"Rows and columns: statements, schedules, side-by-side comparisons. Every row has one cell per header. Number-like cells align right.","properties":{"type":{"const":"table"},"caption":{"type":"string","maxLength":60},"headers":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"string","maxLength":18}},"rows":{"type":"array","minItems":1,"maxItems":12,"items":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"string","maxLength":40}}},"highlight":{"type":"array","maxItems":12,"items":{"type":"integer","minimum":0},"description":"0-based row numbers this step is about."},"total":{"type":"array","maxItems":6,"items":{"type":"integer","minimum":0},"description":"0-based rows drawn as totals (bold, ruled)."}}},{"type":"object","additionalProperties":false,"required":["type","formula"],"description":"One formula, what each symbol means, and a worked substitution.","properties":{"type":{"const":"formula"},"formula":{"type":"string","minLength":1,"maxLength":80,"description":"Shown large. ^x or ^(…) is raised, _x or _(…) is lowered."},"vars":{"type":"array","maxItems":6,"items":{"type":"object","additionalProperties":false,"required":["sym","text"],"properties":{"sym":{"type":"string","maxLength":10},"text":{"type":"string","maxLength":48}}}},"example":{"type":"string","maxLength":120,"description":"The formula with real numbers substituted."},"result":{"type":"string","maxLength":40}}},{"type":"object","additionalProperties":false,"required":["type","inputs","outputs"],"description":"Interactive model: the reader drags 1-3 sliders and the outputs recompute. Use when the source gives a formula and the insight is how the result moves.","properties":{"type":{"const":"calc"},"title":{"type":"string","maxLength":40},"inputs":{"type":"array","minItems":1,"maxItems":3,"items":{"type":"object","additionalProperties":false,"required":["id","label","min","max","value"],"properties":{"id":{"$ref":"#/$defs/var"},"label":{"type":"string","maxLength":16},"min":{"type":"number"},"max":{"type":"number"},"step":{"type":"number"},"value":{"type":"number"},"unit":{"type":"string","maxLength":6}}}},"outputs":{"type":"array","minItems":1,"maxItems":4,"items":{"type":"object","additionalProperties":false,"required":["label","expr"],"properties":{"id":{"$ref":"#/$defs/var","description":"Lets later outputs and the curve reuse this value."},"label":{"type":"string","maxLength":18},"expr":{"$ref":"#/$defs/expr"},"unit":{"type":"string","maxLength":6},"digits":{"type":"integer","minimum":0,"maximum":4},"tone":{"$ref":"#/$defs/tone"}}}},"curve":{"type":"object","additionalProperties":false,"required":["x","expr"],"description":"Plots expr while the input named by x sweeps its range; a dot marks the current value.","properties":{"x":{"$ref":"#/$defs/var"},"expr":{"$ref":"#/$defs/expr"},"xLabel":{"type":"string","maxLength":16},"yLabel":{"type":"string","maxLength":16}}}}},{"type":"object","additionalProperties":false,"required":["type","events"],"description":"Dated events in order: history, incidents, schedules.","properties":{"type":{"const":"timeline"},"events":{"type":"array","minItems":2,"maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["date","title"],"properties":{"date":{"type":"string","maxLength":14},"t":{"type":"number","description":"Sortable position (year, minutes…). When every event has one, they must be in order."},"title":{"type":"string","maxLength":32},"text":{"type":"string","maxLength":90},"tone":{"$ref":"#/$defs/tone"}}}},"current":{"type":"integer","minimum":0,"description":"0-based event this step has reached; later events are dimmed."}}},{"type":"object","additionalProperties":false,"required":["type","nodes","links"],"description":"Branching diagram drawn top to bottom: decisions, troubleshooting, cause chains. No cycles; every node is linked.","properties":{"type":{"const":"flow"},"nodes":{"type":"array","minItems":2,"maxItems":10,"items":{"type":"object","additionalProperties":false,"required":["id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"type":"string","minLength":1,"maxLength":24},"tone":{"$ref":"#/$defs/tone"}}}},"links":{"type":"array","minItems":1,"maxItems":14,"items":{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"$ref":"#/$defs/id"},"to":{"$ref":"#/$defs/id"},"label":{"type":"string","maxLength":10}}}},"active":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/id"},"description":"Nodes this step is about; the rest dim."}}},{"type":"object","additionalProperties":false,"required":["type","code"],"properties":{"type":{"const":"code"},"code":{"type":"string","maxLength":1200,"description":"At most ~16 lines of ~70 characters."},"highlight":{"type":"array","items":{"type":"integer","minimum":1},"description":"1-based line numbers."}}},{"type":"object","additionalProperties":false,"required":["type","text"],"properties":{"type":{"const":"quote"},"text":{"type":"string","maxLength":140},"by":{"type":"string","maxLength":40}}},{"type":"object","additionalProperties":false,"required":["type","question","options","answer"],"properties":{"type":{"const":"quiz"},"question":{"type":"string","maxLength":140},"options":{"type":"array","minItems":2,"maxItems":4,"items":{"type":"string","maxLength":80}},"answer":{"type":"integer","minimum":0,"description":"0-based index of the correct option."},"explain":{"type":"string","maxLength":200}}}]},"var":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_]*$","maxLength":12,"description":"Variable name usable in expressions."},"expr":{"type":"string","minLength":1,"maxLength":200,"description":"Arithmetic expression: numbers, declared variables, + - * / ^ ( ), and min max pow ln exp sqrt abs round. Not JavaScript."},"axis":{"type":"object","additionalProperties":false,"required":["min","max"],"properties":{"min":{"type":"number"},"max":{"type":"number"},"ticks":{"type":"array","maxItems":8,"items":{"type":"number"}},"unit":{"type":"string","maxLength":6}},"description":"Real-unit axis. Tick labels are drawn; ticks default to round values."}}};
 function fail(path,message){throw new Error(path+': '+message);}
 function check(value,s,path){
   if(s.$ref){var ref=schema;s.$ref.slice(2).split('/').forEach(function(k){ref=ref[k];});return check(value,ref,path);}
@@ -219,7 +331,48 @@ function check(value,s,path){
     });
   }
 }
+function inside(n,a){return n>=a.min&&n<=a.max;}
+function visual(v,p){
+  var ids=new Set(),i;
+  if(v.type==='chart'){
+    var xa=v.xAxis||{min:0,max:100},ya=v.yAxis||{min:0,max:100};
+    if(xa.min>=xa.max||ya.min>=ya.max)fail(p,'axis min must be below max');
+    v.lines.forEach(function(l){l.points.forEach(function(q){if(!inside(q[0],xa)||!inside(q[1],ya))fail(p,'chart point outside axis');});});
+    (v.points||[]).forEach(function(q){if(!inside(q.x,xa)||!inside(q.y,ya))fail(p,'chart marker outside axis');});
+    if(v.band&&(v.band.from>=v.band.to||!inside(v.band.from,xa)||!inside(v.band.to,xa)))fail(p,'invalid chart band');
+  }
+  if(v.type==='table'){
+    v.rows.forEach(function(r){if(r.length!==v.headers.length)fail(p,'table row width differs from headers');});
+    (v.highlight||[]).concat(v.total||[]).forEach(function(n){if(n>=v.rows.length)fail(p,'table row out of range');});
+  }
+  if(v.type==='timeline'){
+    if(v.current!==undefined&&v.current>=v.events.length)fail(p,'timeline current out of range');
+    if(v.events.every(function(e){return e.t!==undefined;}))for(i=1;i<v.events.length;i++)if(v.events[i].t<v.events[i-1].t)fail(p,'timeline events out of order');
+  }
+  if(v.type==='flow'){
+    var layer={},linked=new Set();
+    v.nodes.forEach(function(n){if(ids.has(n.id))fail(p,'duplicate flow node');ids.add(n.id);layer[n.id]=0;});
+    v.links.forEach(function(l){if(!ids.has(l.from)||!ids.has(l.to)||l.from===l.to)fail(p,'invalid flow link');linked.add(l.from);linked.add(l.to);});
+    if(linked.size!==ids.size)fail(p,'flow node without a link');
+    for(i=0;i<=v.nodes.length;i++)v.links.forEach(function(l){if(layer[l.to]<layer[l.from]+1){layer[l.to]=layer[l.from]+1;if(i===v.nodes.length)fail(p,'flow has a cycle');}});
+    (v.active||[]).forEach(function(id){if(!ids.has(id))fail(p,'unknown flow node');});
+  }
+  if(v.type==='calc'){
+    var names=[],env={},parse=Explainer.create('expr');
+    v.inputs.forEach(function(n){
+      if(names.indexOf(n.id)>=0)fail(p,'duplicate calc variable');names.push(n.id);
+      if(n.min>=n.max||n.value<n.min||n.value>n.max||(n.step!==undefined&&n.step<=0))fail(p,'invalid calc input range');env[n.id]=n.value;});
+    v.outputs.forEach(function(o){var r;try{r=parse(o.expr,names)(env);}catch(e){fail(p,e.message);}
+      if(!Number.isFinite(r))fail(p,'calc output is not a number at the default values');
+      if(o.id){if(names.indexOf(o.id)>=0)fail(p,'duplicate calc variable');names.push(o.id);env[o.id]=r;}});
+    if(v.curve){if(!v.inputs.some(function(n){return n.id===v.curve.x;}))fail(p,'curve x is not an input');
+      try{i=parse(v.curve.expr,names)(env);}catch(e){fail(p,e.message);}if(!Number.isFinite(i))fail(p,'calc curve is not a number at the default values');}
+  }
+}
 function meaning(data){
+  var sources=new Set(),terms=new Set();
+  (data.sources||[]).forEach(function(x){if(sources.has(x.id))fail('sources','duplicate source id');sources.add(x.id);});
+  (data.glossary||[]).forEach(function(g){if(terms.has(g.term))fail('glossary','duplicate term');terms.add(g.term);});
   var lessons=new Set(),heights={server:72,building:104,box:36,tile:8,wall:56,device:52,database:46,person:50,cloud:68,doc:46};
   data.modules.forEach(function(m,mi){m.lessons.forEach(function(l,li){
     var path='modules['+mi+'].lessons['+li+']',nodes=new Map();
@@ -244,9 +397,10 @@ function meaning(data){
     }
     l.steps.forEach(function(st,si){
       var p=path+'.steps['+si+']',v=st.visual;
+      (st.cite||[]).forEach(function(id){if(!sources.has(id))fail(p+'.cite','unknown source');});
+      if(v)visual(v,p+'.visual');
       if(!l.scene&&!v)fail(p,'step needs a visual');
       if(v&&v.type==='quiz'&&v.answer>=v.options.length)fail(p,'quiz answer outside options');
-      if(v&&v.type==='chart'&&v.band&&v.band.from>=v.band.to)fail(p,'invalid chart band');
       if(v||!l.scene)return;
       var shown=new Set(st.show||Array.from(nodes.keys()));
       ['show','focus','badges','marks'].forEach(function(k){
@@ -362,6 +516,33 @@ function applyScene(S,st){
 return {build:buildScene,apply:applyScene};
 });
 
+/* Shared plane for chart and calc: axes, ticks, lines, areas, bars, markers. */
+Explainer.define('plot',function(c){
+'use strict';
+var esc=c.esc,PAL=c.PAL;
+function ticks(a){if(a.ticks)return a.ticks;var span=a.max-a.min,step=Math.pow(10,Math.floor(Math.log10(span/4))),r=span/4/step,t=[],v;step*=r>=5?5:r>=2?2:1;for(v=Math.ceil(a.min/step-1e-9)*step;v<=a.max+step*1e-9;v+=step)t.push(+v.toFixed(10));return t;}
+function num(v){var a=Math.abs(v);return v.toLocaleString('en-US',{maximumFractionDigits:a<10?2:a<1000?1:0});}
+function plot(v){
+  var xa=v.xAxis||{min:0,max:100},ya=v.yAxis||{min:0,max:100},L=64,R=504,T=30,B=310,s='';
+  function X(x){return L+(x-xa.min)/(xa.max-xa.min)*(R-L);}
+  function Y(y){return B-(y-ya.min)/(ya.max-ya.min)*(B-T);}
+  var base=Y(ya.min<0&&ya.max>0?0:ya.min);
+  if(v.band)s+='<rect class="band '+esc(v.band.tone||'warn')+'" x="'+X(v.band.from)+'" y="'+T+'" width="'+(X(v.band.to)-X(v.band.from))+'" height="'+(B-T)+'"/>'+(v.band.label?'<text class="ct" x="'+X((v.band.from+v.band.to)/2)+'" y="48" text-anchor="middle">'+esc(v.band.label)+'</text>':'');
+  if(v.yAxis)ticks(ya).forEach(function(t){s+='<path class="tk" d="M'+L+','+Y(t)+'H'+R+'"/><text class="cl" text-anchor="end" x="'+(L-7)+'" y="'+(Y(t)+4)+'">'+esc(num(t)+(ya.unit||''))+'</text>';});
+  if(v.xAxis)ticks(xa).forEach(function(t){s+='<path class="ax" d="M'+X(t)+','+B+'v5"/><text class="cl" text-anchor="middle" x="'+X(t)+'" y="'+(B+19)+'">'+esc(num(t)+(xa.unit||''))+'</text>';});
+  s+='<path class="ax" d="M'+L+',22V'+B+'H'+R+'"/>'+(base<B-.5?'<path class="ax" d="M'+L+','+base+'H'+R+'"/>':'')+(v.yLabel?'<text class="cl" x="'+(L-8)+'" y="14">'+esc(v.yLabel)+'</text>':'')+(v.xLabel?'<text class="cl" x="'+R+'" y="'+(v.xAxis?346:332)+'" text-anchor="end">'+esc(v.xLabel)+'</text>':'');
+  (v.lines||[]).forEach(function(l){var col=PAL[l.color]||PAL.blue,e=l.points[l.points.length-1],P=l.points.map(function(q){return X(q[0])+','+Y(q[1]);}).join(' ');
+    if(l.style==='bars'){var w=Math.max(4,Math.min(30,(R-L)/l.points.length*.6));l.points.forEach(function(q){var y=Y(q[1]);s+='<rect x="'+(X(q[0])-w/2)+'" y="'+Math.min(y,base)+'" width="'+w+'" height="'+Math.max(1,Math.abs(base-y))+'" fill="'+col+'" stroke="var(--ink)" stroke-width="1.2" rx="2"/>';});}
+    else{if(l.style==='area')s+='<polygon fill="'+col+'" opacity=".22" points="'+X(l.points[0][0])+','+base+' '+P+' '+X(e[0])+','+base+'"/>';
+      s+='<polyline fill="none" stroke="'+col+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"'+(l.dashed?' stroke-dasharray="7 8"':'')+' points="'+P+'"/>';}
+    if(l.label)s+='<text class="ct" style="fill:'+col+'" text-anchor="end" x="'+Math.min(X(e[0])+34,548)+'" y="'+(Y(e[1])-10)+'">'+esc(l.label)+'</text>';});
+  (v.points||[]).forEach(function(q){var x=X(q.x),y=Y(q.y),left=x>R-110;s+='<path class="gd" d="M'+L+','+y+'H'+x+'V'+B+'"/><circle class="pt" cx="'+x+'" cy="'+y+'" r="6.5"/><text class="ct" x="'+(x+(left?-12:12))+'" y="'+(y-10)+'"'+(left?' text-anchor="end"':'')+'>'+esc(q.label)+'</text>';});
+  return '<svg viewBox="0 0 560 '+(v.xAxis?354:340)+'">'+s+'</svg>';
+}
+plot.ticks=ticks;plot.num=num;
+return plot;
+});
+
 Explainer.define('visual:cards',function(c){
 var esc=c.esc,md=c.md,PAL=c.PAL;
 return function(v){var h='',mx;
@@ -385,17 +566,76 @@ return h;};
 });
 
 Explainer.define('visual:chart',function(c){
-var esc=c.esc,md=c.md,PAL=c.PAL;
-return function(v){var h='',mx;
-{var X=function(x){return 56+x*4.4;},Y=function(y){return 310-y*2.8;},c='';
-    if(v.band)c+='<rect class="band '+esc(v.band.tone||'warn')+'" x="'+X(v.band.from)+'" y="30" width="'+(X(v.band.to)-X(v.band.from))+'" height="280"/>'+(v.band.label?'<text class="ct" x="'+X((v.band.from+v.band.to)/2)+'" y="48" text-anchor="middle">'+esc(v.band.label)+'</text>':'');
-    c+='<path class="ax" d="M56,22V310H504"/>'+(v.yLabel?'<text class="cl" x="48" y="14">'+esc(v.yLabel)+'</text>':'')+(v.xLabel?'<text class="cl" x="504" y="332" text-anchor="end">'+esc(v.xLabel)+'</text>':'');
-    v.lines.forEach(function(l){var col=PAL[l.color]||PAL.blue,e=l.points[l.points.length-1];
-      c+='<polyline fill="none" stroke="'+col+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"'+(l.dashed?' stroke-dasharray="7 8"':'')+' points="'+l.points.map(function(q){return X(q[0])+','+Y(q[1]);}).join(' ')+'"/>'+
-        '<text class="ct" fill="'+col+'" style="fill:'+col+'" text-anchor="end" x="'+Math.min(X(e[0])+34,548)+'" y="'+(Y(e[1])-10)+'">'+esc(l.label)+'</text>';});
-    (v.points||[]).forEach(function(q){c+='<path class="gd" d="M56,'+Y(q.y)+'H'+X(q.x)+'V310"/><circle class="pt" cx="'+X(q.x)+'" cy="'+Y(q.y)+'" r="6.5"/><text class="ct" x="'+(X(q.x)+12)+'" y="'+(Y(q.y)+5)+'">'+esc(q.label)+'</text>';});
-    h='<div class="chart"><svg viewBox="0 0 560 340">'+c+'</svg></div>';}
-return h;};
+var plot=Explainer.create('plot',c);
+return function(v){return '<div class="chart">'+plot(v)+'</div>';};
+});
+
+Explainer.define('visual:table',function(c){
+var md=c.md;
+var NUM=/^[-+−(]?[¥$€£]?\s?[\d.,]+\s?[%‰万亿元年月天倍bpxKMB]*\)?$/;
+return function(v){var hl=v.highlight||[],tot=v.total||[],num=v.headers.map(function(h,j){return j>0&&v.rows.every(function(r){return r[j]===''||NUM.test(r[j]);});});
+return '<div class="tbl">'+(v.caption?'<h4>'+md(v.caption)+'</h4>':'')+'<table><thead><tr>'+v.headers.map(function(h,j){return '<th'+(num[j]?' class="n"':'')+'>'+md(h)+'</th>';}).join('')+'</tr></thead><tbody>'+
+  v.rows.map(function(r,i){return '<tr class="'+(hl.indexOf(i)>=0?'hl ':'')+(tot.indexOf(i)>=0?'tot':'')+'">'+r.map(function(x,j){return '<td'+(num[j]?' class="n"':'')+'>'+md(x)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>';};
+});
+
+Explainer.define('visual:formula',function(c){
+var esc=c.esc,md=c.md;
+function math(s){return esc(s).replace(/\^\(([^)]*)\)|\^([\w.+\-]+)/g,function(m,a,b){return '<sup>'+(a||b)+'</sup>';}).replace(/_\(([^)]*)\)|_([^\s()+\-−×÷=,\/\]]+)/g,function(m,a,b){return '<sub>'+(a||b)+'</sub>';});}
+return function(v){
+return '<div class="fml"><div class="eq">'+math(v.formula)+'</div>'+((v.vars||[]).length?'<dl>'+v.vars.map(function(x){return '<dt>'+math(x.sym)+'</dt><dd>'+md(x.text)+'</dd>';}).join('')+'</dl>':'')+
+  (v.example?'<div class="ex">'+math(v.example)+(v.result?' <b>'+math(v.result)+'</b>':'')+'</div>':(v.result?'<div class="ex"><b>'+math(v.result)+'</b></div>':''))+'</div>';};
+});
+
+Explainer.define('visual:calc',function(c){
+var esc=c.esc,md=c.md,plot=Explainer.create('plot',c),parse=Explainer.create('expr');
+function fix(v,d){return isFinite(v)?v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';}
+function dec(s){var m=String(s==null?1:s).split('.')[1];return m?m.length:0;}
+return function(v){
+  var names=v.inputs.map(function(i){return i.id;}),outs=v.outputs.map(function(o){var f=parse(o.expr,names.slice());if(o.id)names.push(o.id);return f;}),curve=v.curve&&parse(v.curve.expr,names);
+  return {
+  html:'<div class="calc">'+(v.title?'<h4>'+md(v.title)+'</h4>':'')+'<div class="cgrid"><div class="cin">'+v.inputs.map(function(i,k){return '<label><span>'+esc(i.label)+'<b id="cv'+k+'"></b></span><input type="range" id="ci'+k+'" min="'+i.min+'" max="'+i.max+'" step="'+(i.step||1)+'" value="'+i.value+'" aria-label="'+esc(i.label)+'"></label>';}).join('')+
+    '<div class="cout">'+v.outputs.map(function(o,k){return '<div><span>'+esc(o.label)+'</span><b id="co'+k+'" class="'+esc(o.tone||'')+'"></b></div>';}).join('')+'</div></div>'+(curve?'<div class="chart" id="cc"></div>':'')+'</div></div>',
+  mount:function(el){
+    function q(id){return el.querySelector('#'+id);}
+    function run(env){v.outputs.forEach(function(o,k){var r=outs[k](env);if(o.id)env[o.id]=r;env['#'+k]=r;});return env;}
+    function draw(){
+      var env={};v.inputs.forEach(function(i,k){env[i.id]=+q('ci'+k).value;q('cv'+k).textContent=fix(env[i.id],dec(i.step))+(i.unit||'');});
+      run(env);v.outputs.forEach(function(o,k){q('co'+k).textContent=fix(env['#'+k],o.digits==null?2:o.digits)+(o.unit||'');});
+      if(!curve)return;
+      var xi=v.inputs.filter(function(i){return i.id===v.curve.x;})[0],pts=[],lo=Infinity,hi=-Infinity,n,e,y;
+      for(n=0;n<=40;n++){e=Object.assign({},env);e[xi.id]=xi.min+(xi.max-xi.min)*n/40;y=curve(run(e));if(isFinite(y)){pts.push([e[xi.id],y]);lo=Math.min(lo,y);hi=Math.max(hi,y);}}
+      y=curve(env);if(pts.length<2)return;
+      if(lo>0&&lo<hi*.6)lo=0;if(hi===lo)hi=lo+1;var pad=(hi-lo)*.08;
+      q('cc').innerHTML=plot({xAxis:{min:xi.min,max:xi.max,unit:xi.unit},yAxis:{min:lo<0?lo-pad:lo,max:hi+pad},xLabel:v.curve.xLabel||xi.label,yLabel:v.curve.yLabel,lines:[{label:'',color:'blue',style:'area',points:pts}],points:isFinite(y)?[{x:env[xi.id],y:y,label:plot.num(y)}]:[]});
+    }
+    v.inputs.forEach(function(i,k){q('ci'+k).oninput=draw;});draw();
+  }};
+};
+});
+
+Explainer.define('visual:timeline',function(c){
+var esc=c.esc,md=c.md;
+return function(v){var cur=v.current==null?v.events.length-1:v.current;
+return '<ol class="tl">'+v.events.map(function(e,i){return '<li class="'+(i>cur?'later ':i===cur?'now ':'')+esc(e.tone||'')+'"><time>'+esc(e.date)+'</time><i></i><div><b>'+md(e.title)+'</b>'+(e.text?'<p>'+md(e.text)+'</p>':'')+'</div></li>';}).join('')+'</ol>';};
+});
+
+Explainer.define('visual:flow',function(c){
+var esc=c.esc;
+function wrap(s){var a=Array.from(s),w=0,i,cut=a.length,total=a.reduce(function(n,ch){return n+(ch.charCodeAt(0)>255?2:1);},0);
+  if(total<=18)return [s];for(i=0;i<a.length;i++){w+=a[i].charCodeAt(0)>255?2:1;if(w>=total/2){cut=i+1;break;}}
+  var sp=a.slice(0,cut+3).lastIndexOf(' ');if(sp>cut-5&&sp>0)cut=sp+1;return [a.slice(0,cut).join('').trim(),a.slice(cut).join('').trim()];}
+return function(v){
+  var layer={},by={},rows=[],W=168,H=50,GX=22,GY=44,s='',act=v.active;
+  v.nodes.forEach(function(n){layer[n.id]=0;by[n.id]=n;});
+  v.nodes.forEach(function(){v.links.forEach(function(l){if(layer[l.to]<layer[l.from]+1)layer[l.to]=layer[l.from]+1;});});
+  v.nodes.forEach(function(n){(rows[layer[n.id]]=rows[layer[n.id]]||[]).push(n);});
+  var cols=Math.max.apply(null,rows.map(function(r){return r.length;})),width=Math.max(cols,3)*(W+GX)-GX,pos={};
+  rows.forEach(function(r,ri){var w=r.length*(W+GX)-GX;r.forEach(function(n,i){pos[n.id]=[(width-w)/2+i*(W+GX),ri*(H+GY)];});});
+  v.links.forEach(function(l){var a=pos[l.from],b=pos[l.to],x1=a[0]+W/2,y1=a[1]+H,x2=b[0]+W/2,y2=b[1]-7,dim=act&&(act.indexOf(l.from)<0||act.indexOf(l.to)<0);
+    s+='<g class="'+(dim?'dim':'')+'"><path class="fl" marker-end="url(#fa)" d="M'+x1+','+y1+'C'+x1+','+(y1+GY*.6)+' '+x2+','+(y2-GY*.6)+' '+x2+','+y2+'"/>'+(l.label?'<text class="fll" x="'+((x1+x2)/2)+'" y="'+((y1+y2)/2+4)+'">'+esc(l.label)+'</text>':'')+'</g>';});
+  v.nodes.forEach(function(n){var p=pos[n.id],t=wrap(n.text);
+    s+='<g class="fn '+esc(n.tone||'')+(act&&act.indexOf(n.id)<0?' dim':'')+'"><rect class="sh" x="'+(p[0]+3)+'" y="'+(p[1]+3)+'" width="'+W+'" height="'+H+'" rx="9"/><rect x="'+p[0]+'" y="'+p[1]+'" width="'+W+'" height="'+H+'" rx="9"/>'+t.map(function(line,i){return '<text x="'+(p[0]+W/2)+'" y="'+(p[1]+H/2+5+(i-(t.length-1)/2)*17)+'">'+esc(line)+'</text>';}).join('')+'</g>';});
+  return '<div class="flow"><svg viewBox="-6 -6 '+(width+14)+' '+(rows.length*(H+GY)-GY+16)+'"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>'+s+'</svg></div>';};
 });
 
 Explainer.define('visual:quote',function(c){
@@ -406,10 +646,13 @@ return h;};
 });
 
 Explainer.define('visual:quiz',function(c){
-var esc=c.esc,md=c.md,PAL=c.PAL;
-return function(v){var h='',mx;
-h='<div class="quiz"><h4>'+md(v.question)+'</h4>'+v.options.map(function(o,i){return '<button data-i="'+i+'">'+md(o)+'</button>';}).join('')+'<p aria-live="polite"></p></div>';
-return h;};
+var md=c.md,T=c.T;
+return function(v){return {
+  html:'<div class="quiz"><h4>'+md(v.question)+'</h4>'+v.options.map(function(o,i){return '<button data-i="'+i+'">'+md(o)+'</button>';}).join('')+'<p aria-live="polite"></p></div>',
+  mount:function(el){var bs=Array.prototype.slice.call(el.querySelectorAll('button'));bs.forEach(function(b){b.onclick=function(){var ok=+b.getAttribute('data-i')===v.answer;
+    bs.forEach(function(x){x.classList.remove('bad');});b.classList.add(ok?'ok':'bad');
+    el.querySelector('p').innerHTML='<strong>'+(ok?T.right:T.wrong)+'</strong> '+(ok&&v.explain?md(v.explain):'');};});}
+};};
 });
 
 Explainer.define('ui',function(D){
@@ -417,8 +660,8 @@ Explainer.define('ui',function(D){
 var app=document.getElementById('app'),M=D.meta;
 
 var L10N={
- en:{course:'Course',lessons:'lessons',lessonOf:'Lesson {a} of {b}',step:'Step',of:'of',min:'min',steps:'steps',back:'Back',next:'Next',nextLesson:'Next lesson',finish:'All done — start over',learn:'You’ll learn',inLesson:'In this lesson',progress:'Progress',right:'Correct.',wrong:'Not quite.',theme:'Switch theme',menu:'Lessons'},
- zh:{course:'课程',lessons:'节',lessonOf:'第 {a} / {b} 节',step:'步骤',of:'/',min:'分钟',steps:'步',back:'上一步',next:'下一步',nextLesson:'下一节',finish:'全部完成 — 从头再看',learn:'你将学到',inLesson:'本节内容',progress:'进度',right:'答对了。',wrong:'再想想。',theme:'切换主题',menu:'目录'}
+ en:{course:'Course',lessons:'lessons',lessonOf:'Lesson {a} of {b}',step:'Step',of:'of',min:'min',steps:'steps',back:'Back',next:'Next',nextLesson:'Next lesson',finish:'All done — start over',learn:'You’ll learn',inLesson:'In this lesson',progress:'Progress',right:'Correct.',wrong:'Not quite.',theme:'Switch theme',menu:'Lessons',home:'All domains',load:'Load JSON',search:'Search',none:'No match',source:'Source'},
+ zh:{course:'课程',lessons:'节',lessonOf:'第 {a} / {b} 节',step:'步骤',of:'/',min:'分钟',steps:'步',back:'上一步',next:'下一步',nextLesson:'下一节',finish:'全部完成 — 从头再看',learn:'你将学到',inLesson:'本节内容',progress:'进度',right:'答对了。',wrong:'再想想。',theme:'切换主题',menu:'目录',home:'全部领域',load:'加载 JSON',search:'搜索',none:'没有匹配',source:'来源'}
 };
 var T=Object.assign({},L10N.en,L10N[String(M.lang||'en').slice(0,2)]||{});
 var PAL={ink:'#2b2f3a',gray:'#a39c90',green:'#7fb069',blue:'#4f8fd6',purple:'#8a6fd1',orange:'#e8894a',red:'#d9534f',yellow:'#f0c14b',teal:'#3fa7a0',pink:'#e06c9f',paper:'#efe6d6'};
@@ -428,6 +671,18 @@ function shade(hex,t){var n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].m
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function md(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');}
 function $(id){return document.getElementById(id);}
+/* glossary: the first mention of a term in a paragraph becomes tappable */
+var GL=(D.glossary||[]).map(function(g,i){return {i:i,t:g.term};}).sort(function(a,b){return b.t.length-a.t.length;});
+function mdg(text){
+  var html=md(text);if(!GL.length)return html;
+  var used={};
+  return html.split(/(<[^>]+>)/).map(function(part){
+    if(part.charAt(0)==='<')return part;
+    GL.forEach(function(g){if(used[g.i])return;var at=part.indexOf(esc(g.t));if(at<0)return;used[g.i]=1;part=part.slice(0,at)+'\u0001'+g.i+'\u0002'+part.slice(at+esc(g.t).length);});
+    return part;
+  }).join('').replace(/\u0001(\d+)\u0002/g,function(m,i){return '<button class="g" data-g="'+i+'">'+esc(D.glossary[i].term)+'</button>';});
+}
+var SRC={};(D.sources||[]).forEach(function(x){SRC[x.id]=x;});
 
 /* ---------- state ---------- */
 var LS=[];D.modules.forEach(function(m,mi){m.lessons.forEach(function(l,i){LS.push({m:m,mi:mi,l:l,i:i});});});
@@ -437,38 +692,50 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
 var li=0,si=0,scene=null;
 document.documentElement.lang=M.lang||'en';
 document.title=M.title;
-if(store.theme)document.documentElement.dataset.theme=store.theme;
+var theme=store.theme;try{theme=localStorage.getItem('explainer:theme')||theme;}catch(e){}
+if(theme)document.documentElement.dataset.theme=theme;
 document.documentElement.style.setProperty('--accent',shade(PAL[M.accent]||PAL.green,.55));
 
 /* ---------- shell ---------- */
 app.innerHTML='<header class="top"><button class="ib menu" id="menuBtn" aria-label="'+T.menu+'">☰</button><div class="brand"><span class="logo">'+esc(M.icon||'📘')+'</span><b>'+esc(M.title)+'</b></div><span class="sp"></span>'+
  (M.author?'<a class="by" '+(M.authorUrl?'href="'+esc(M.authorUrl)+'" target="_blank" rel="noopener"':'')+'>'+esc(M.author)+'</a>':'')+
- '<button class="ib" id="loadBtn" aria-label="'+(M.lang==='zh'?'加载 JSON':'Load JSON')+'">↥</button><button class="ib" id="themeBtn" aria-label="'+T.theme+'">◐</button></header>'+
+ (Explainer.home?'<button class="ib" id="homeBtn" aria-label="'+T.home+'" title="'+T.home+'">▦</button>':'<button class="ib" id="loadBtn" aria-label="'+T.load+'" title="'+T.load+'">↥</button>')+'<button class="ib" id="themeBtn" aria-label="'+T.theme+'">◐</button></header>'+
  '<div class="shell"><aside class="side" id="side"></aside><section class="head" id="head"></section>'+
  '<section class="stage"><div class="stats" id="stats"></div><svg id="svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><div class="viz" id="viz"></div><div class="legend" id="legend"></div></section>'+
  '<section class="time" id="time"></section><aside class="right"><div class="card stepc" id="stepc"></div><div class="card learn" id="learn"></div></aside></div>';
-$('loadBtn').onclick=function(){Explainer.openFile();};
-$('themeBtn').onclick=function(){var d=document.documentElement;store.theme=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=store.theme;save();};
+if($('homeBtn'))$('homeBtn').onclick=function(){Explainer.home();};else $('loadBtn').onclick=function(){Explainer.openFile();};
+$('themeBtn').onclick=function(){var d=document.documentElement;var t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('explainer:theme',t);}catch(e){}};
 $('menuBtn').onclick=function(){$('side').classList.toggle('open');};
 $('side').onclick=function(e){if(e.target===this)this.classList.remove('open');};
 
 
-var context={PAL:PAL,shade:shade,esc:esc,md:md,$:$,reduce:reduce};
+var context={PAL:PAL,shade:shade,esc:esc,md:md,$:$,reduce:reduce,T:T};
 var sceneModule=Explainer.create('scene',context);
 function renderViz(v){
-  var el=$('viz');el.innerHTML=Explainer.create('visual:'+v.type,context)(v);
-  if(v.type==='quiz')Array.prototype.forEach.call(el.querySelectorAll('button'),function(b){b.onclick=function(){var ok=+b.getAttribute('data-i')===v.answer;
-    Array.prototype.forEach.call(el.querySelectorAll('button'),function(x){x.classList.remove('bad');});b.classList.add(ok?'ok':'bad');
-    el.querySelector('p').innerHTML='<strong>'+(ok?T.right:T.wrong)+'</strong> '+(ok&&v.explain?md(v.explain):'');};});
+  var el=$('viz'),out=Explainer.create('visual:'+v.type,context)(v);
+  el.innerHTML=typeof out==='string'?out:out.html;
+  if(out.mount)out.mount(el);
+}
+var query='';
+function matches(){
+  var q=query.toLowerCase();
+  return LS.map(function(x,idx){var at=-1;x.l.steps.some(function(p,i){if((p.title+' '+p.short+' '+p.body.join(' ')).toLowerCase().indexOf(q)>=0){at=i;return true;}});
+    return at>=0||(x.l.title+' '+(x.l.summary||'')).toLowerCase().indexOf(q)>=0?{idx:idx,at:Math.max(at,0),x:x}:null;}).filter(Boolean);
+}
+function renderTree(){
+  var k=0,tree=$('tree');
+  if(query){var hit=matches();tree.innerHTML=hit.length?'<ul class="hits">'+hit.map(function(h){return '<li><button data-l="'+h.idx+'" data-at="'+h.at+'"><em>'+(store.done[h.x.l.id]?'✓':'·')+'</em><span>'+esc(h.x.l.title)+'<small>'+esc(h.x.l.steps[h.at].title)+'</small></span></button></li>';}).join('')+'</ul>':'<p class="nohit">'+T.none+'</p>';}
+  else tree.innerHTML=D.modules.map(function(m,mi){
+    var dn=m.lessons.filter(function(l){return store.done[l.id];}).length;
+    return '<details'+(mi===LS[li].mi?' open':'')+'><summary><i style="background:'+(PAL[m.color]||PAL[CYCLE[mi%CYCLE.length]])+'"></i><span>'+String(mi+1).padStart(2,'0')+'. '+esc(m.title)+'</span><small>'+dn+'/'+m.lessons.length+'</small></summary><ul>'+
+      m.lessons.map(function(l){var idx=k++;return '<li><button data-l="'+idx+'" class="'+(idx===li?'on':'')+'"'+(idx===li?' aria-current="page"':'')+'><em>'+(store.done[l.id]?'✓':'·')+'</em>'+esc(l.title)+'</button></li>';}).join('')+'</ul></details>';}).join('');
+  Array.prototype.forEach.call(tree.querySelectorAll('[data-l]'),function(b){b.onclick=function(){$('side').classList.remove('open');go(+b.getAttribute('data-l'),+(b.getAttribute('data-at')||0));};});
 }
 function renderSide(){
-  var done=LS.filter(function(x){return store.done[x.l.id];}).length,k=0;
-  $('side').innerHTML='<h2>'+T.course+'<small>'+LS.length+' '+T.lessons+'</small></h2><nav class="tree">'+D.modules.map(function(m,mi){
-    var dn=m.lessons.filter(function(l){return store.done[l.id];}).length;
-    var h='<details'+(mi===LS[li].mi?' open':'')+'><summary><i style="background:'+(PAL[m.color]||PAL[CYCLE[mi%CYCLE.length]])+'"></i><span>'+String(mi+1).padStart(2,'0')+'. '+esc(m.title)+'</span><small>'+dn+'/'+m.lessons.length+'</small></summary><ul>'+
-      m.lessons.map(function(l){var idx=k++;return '<li><button data-l="'+idx+'" class="'+(idx===li?'on':'')+'"'+(idx===li?' aria-current="page"':'')+'><em>'+(store.done[l.id]?'✓':'·')+'</em>'+esc(l.title)+'</button></li>';}).join('')+'</ul></details>';
-    return h;}).join('')+'</nav><div class="card prog"><span class="cap">'+T.progress+'</span><div class="bar"><b style="width:'+(done/LS.length*100)+'%"></b></div><span>'+done+' / '+LS.length+'</span></div>';
-  Array.prototype.forEach.call($('side').querySelectorAll('[data-l]'),function(b){b.onclick=function(){$('side').classList.remove('open');go(+b.getAttribute('data-l'),0);};});
+  var done=LS.filter(function(x){return store.done[x.l.id];}).length;
+  $('side').innerHTML='<h2>'+T.course+'<small>'+LS.length+' '+T.lessons+'</small></h2>'+(LS.length>5?'<input id="q" type="search" placeholder="'+T.search+'" aria-label="'+T.search+'">':'')+'<nav class="tree" id="tree"></nav><div class="card prog"><span class="cap">'+T.progress+'</span><div class="bar"><b style="width:'+(done/LS.length*100)+'%"></b></div><span>'+done+' / '+LS.length+'</span></div>';
+  if($('q')){$('q').value=query;$('q').oninput=function(){query=this.value.trim();renderTree();};}
+  renderTree();
 }
 function renderLesson(){
   var x=LS[li],l=x.l;
@@ -487,9 +754,11 @@ function renderStep(){
   $('svg').style.display=useViz?'none':'';$('legend').style.display=useViz?'none':'';$('viz').classList.toggle('on',useViz);
   if(st.visual)renderViz(st.visual);else if(scene)sceneModule.apply(scene,st);else $('viz').innerHTML='';
   $('stats').innerHTML=(st.stats||[]).map(function(s){return '<div><span>'+esc(s.label)+'</span><b class="'+esc(s.tone||'')+'">'+esc(s.value)+'</b></div>';}).join('');
-  $('stepc').innerHTML='<div class="row"><span class="cap">'+T.step+' '+(si+1)+' / '+n+'</span>'+(st.tag?'<span class="chip" style="background:#f6dfa4">'+esc(st.tag)+'</span>':'')+'</div><h3>'+esc(st.title)+'</h3><div class="body">'+st.body.map(function(p){return '<p>'+md(p)+'</p>';}).join('')+'</div>'+
+  $('stepc').innerHTML='<div class="row"><span class="cap">'+T.step+' '+(si+1)+' / '+n+'</span>'+(st.tag?'<span class="chip" style="background:#f6dfa4">'+esc(st.tag)+'</span>':'')+'</div><h3>'+esc(st.title)+'</h3><div class="body">'+st.body.map(function(p){return '<p>'+mdg(p)+'</p>';}).join('')+((st.cite||[]).length?'<p class="cite">'+T.source+': '+st.cite.map(function(id){var x=SRC[id];return x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a>':esc(x.title);}).join(' · ')+'</p>':'')+'<div class="gdef" id="gdef" role="status"></div></div>'+
     '<div class="nav"><button class="btn" id="bk"'+(si===0&&li===0?' disabled':'')+'>← '+T.back+'</button><button class="btn pri" id="nx">'+esc(last?(nx?T.nextLesson+': '+nx.l.title:T.finish):T.next+': '+l.steps[si+1].short)+' →</button></div>';
   $('bk').onclick=prev;$('nx').onclick=next;
+  Array.prototype.forEach.call($('stepc').querySelectorAll('.g'),function(b){b.onclick=function(){var g=D.glossary[+b.getAttribute('data-g')],box=$('gdef'),same=box.getAttribute('data-g')===b.getAttribute('data-g')&&box.innerHTML;box.setAttribute('data-g',b.getAttribute('data-g'));box.innerHTML=same?'':'<b>'+esc(g.term)+'</b> '+md(g.def);if(!same&&box.scrollIntoView)box.scrollIntoView({block:'nearest'});};});
+  store.at=[l.id,si];save();
   var teach=l.steps.map(function(s,i){return s.teaches?'<li class="'+(i<=si?'got':'')+'">'+md(s.teaches)+'</li>':'';}).join('');
   $('learn').style.display=teach?'':'none';$('learn').innerHTML='<span class="cap">'+T.learn+'</span><ul>'+teach+'</ul>';
   $('tcount').textContent=T.step+' '+(si+1)+' '+T.of+' '+n;
@@ -504,7 +773,7 @@ function onKey(e){if(e.metaKey||e.ctrlKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/
 document.addEventListener('keydown',onKey);
 function fromHash(){var m=location.hash.match(/^#\/([^/]+)(?:\/(\d+))?/),i;if(!m)return false;for(i=0;i<LS.length;i++)if(LS[i].l.id===m[1]){go(i,(+m[2]||1)-1);return true;}return false;}
 window.addEventListener('hashchange',fromHash);
-if(!fromHash())go(0,0);
+if(!fromHash()){var at=store.at,start=0,k;if(at)for(k=0;k<LS.length;k++)if(LS[k].l.id===at[0])start=k;go(start,at&&LS[start].l.id===at[0]?at[1]:0);}
 
 return function(){document.removeEventListener('keydown',onKey);window.removeEventListener('hashchange',fromHash);};
 });
@@ -538,18 +807,85 @@ function url(source){
 function start(){
   var raw=document.getElementById('course-data').textContent.trim(),source=new URLSearchParams(location.search).get('course');
   if(raw.indexOf('__COURSE')!==0){try{mount(JSON.parse(raw),++serial);}catch(e){error(e);}}
-  else{document.getElementById('app').innerHTML='<div class="empty"><h1>Interactive Explainer</h1><p>加载知识 JSON / Load a knowledge JSON</p><button class="btn" id="open-course">加载 JSON / Load JSON</button></div>';document.getElementById('open-course').onclick=file;}
+  else{
+    document.getElementById('app').innerHTML='<div class="empty"><h1>Interactive Explainer</h1><p>加载知识 JSON / Load a knowledge JSON</p><button class="btn" id="open-course">加载 JSON / Load JSON</button></div>';document.getElementById('open-course').onclick=file;
+    /* A page opened from disk cannot list a folder, so the local library publishes its list as a script. */
+    var s=document.createElement('script');s.src='domains/index.js';s.onerror=function(){s.remove();};document.head.appendChild(s);
+  }
   if(source)url(source).catch(error);
 }
-return {file:file,url:url,start:start};
+return {file:file,url:url,start:start,report:error};
 });
+
+/* Local domain library: every domain in the folder next to the player, browsed by category, searched, opened on demand. */
+Explainer.define('library',function(c){
+'use strict';
+var index=[],data=Object.create(null),pending=null,app=document.getElementById('app'),path=[],query='',LIMIT=120;
+var T=/^zh/i.test(navigator.language||'')?{title:'知识库',count:'个领域',lessons:'节',steps:'步',last:'上次学到这里',open:'打开 JSON 文件',all:'全部',other:'未分类',search:'搜索领域',more:'还有 {n} 个，请搜索或进入分类',none:'没有匹配的领域',empty:'还没有领域。让 Agent 编译一份内容，它会出现在这里。'}
+ :{title:'Knowledge library',count:'domains',lessons:'lessons',steps:'steps',last:'last opened',open:'Open a JSON file',all:'All',other:'Uncategorised',search:'Search domains',more:'{n} more — search or open a category',none:'No matching domain',empty:'No domains yet. Ask your agent to compile something and it will appear here.'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});}
+function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function done(d){try{return Math.min(d.lessons,Object.keys(JSON.parse(get('explainer:'+d.id)||'{}').done||{}).length);}catch(e){return 0;}}
+function under(d){return path.every(function(p,i){return d.category[i]===p;});}
+function draw(){
+  var last=get('explainer:last'),q=query.toLowerCase(),list,subs={},order=[];
+  if(q)list=index.filter(function(d){return (d.title+' '+(d.description||'')+' '+d.category.join(' ')).toLowerCase().indexOf(q)>=0;});
+  else{list=index.filter(under);list.forEach(function(d){var k=d.category[path.length];if(k===undefined)return;if(!subs[k]){subs[k]=0;order.push(k);}subs[k]++;});}
+  var crumbs=[T.all].concat(path).map(function(p,i,a){return i===a.length-1?'<b>'+esc(p)+'</b>':'<button data-up="'+i+'">'+esc(p)+'</button>';}).join(' / ');
+  document.getElementById('libbody').innerHTML=(q?'':'<nav class="crumbs" aria-label="'+T.all+'">'+crumbs+'</nav>'+(order.length?'<div class="cats">'+order.map(function(k){return '<button class="chip" data-cat="'+esc(k)+'">'+esc(k)+' <small>'+subs[k]+'</small></button>';}).join('')+'</div>':''))+
+    (list.length?'<div class="libgrid">'+list.slice(0,LIMIT).map(function(d){var n=done(d);
+      return '<button class="libcard'+(d.id===last?' last':'')+'" data-d="'+esc(d.id)+'"><span class="logo">'+esc(d.icon||'📘')+'</span><b>'+esc(d.title)+'</b><p>'+esc(d.description||'')+'</p><small>'+esc(d.category.join(' › '))+'</small><small>'+d.lessons+' '+T.lessons+' · '+d.steps+' '+T.steps+(d.id===last?' · '+T.last:'')+'</small><span class="bar"><i style="width:'+(n/d.lessons*100)+'%"></i></span></button>';}).join('')+'</div>'+
+      (list.length>LIMIT?'<p class="nohit">'+T.more.replace('{n}',list.length-LIMIT)+'</p>':''):'<p class="nohit">'+(index.length?T.none:T.empty)+'</p>');
+  Array.prototype.forEach.call(app.querySelectorAll('[data-d]'),function(b){b.onclick=function(){open(b.getAttribute('data-d'));};});
+  Array.prototype.forEach.call(app.querySelectorAll('[data-cat]'),function(b){b.onclick=function(){path=path.concat(b.getAttribute('data-cat'));draw();};});
+  Array.prototype.forEach.call(app.querySelectorAll('[data-up]'),function(b){b.onclick=function(){path=path.slice(0,+b.getAttribute('data-up'));draw();};});
+}
+function home(){
+  Explainer.destroy();pending=null;
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  var theme=get('explainer:theme');if(theme)document.documentElement.dataset.theme=theme;
+  document.title=T.title;
+  app.innerHTML='<div class="lib"><header><h1>'+T.title+'</h1><small>'+index.length+' '+T.count+'</small><span class="sp"></span><input id="libq" type="search" placeholder="'+T.search+'" aria-label="'+T.search+'"><button class="btn" id="open-course">'+T.open+'</button></header><div id="libbody"></div></div>';
+  document.getElementById('open-course').onclick=c.file;
+  var q=document.getElementById('libq');q.value=query;q.oninput=function(){query=q.value.trim();draw();};
+  draw();
+  document.dispatchEvent(new CustomEvent('explainer:library',{detail:{count:index.length}}));
+}
+function show(id){
+  try{Explainer.mount(data[id]);try{localStorage.setItem('explainer:last',id);}catch(e){}}catch(e){c.report(e);}
+}
+function open(id){
+  var entry=index.filter(function(d){return d.id===id;})[0];
+  if(!entry)return c.report(new Error('Unknown domain: '+id));
+  if(data[id])return show(id);
+  pending=id;
+  var s=document.createElement('script');s.src=entry.file;s.onerror=function(){s.remove();if(pending===id)pending=null;c.report(new Error('Could not read '+entry.file));};document.head.appendChild(s);
+}
+return {
+  registerIndex:function(list){
+    index=(Array.isArray(list)?list:[]).filter(function(d){return d&&/^[a-z][a-z0-9-]*$/.test(d.id)&&typeof d.file==='string'&&/^domains\/[^:?#\\]+\.js$/.test(d.file)&&d.file.indexOf('..')<0&&d.lessons>0;})
+      .map(function(d){return Object.assign({},d,{category:Array.isArray(d.category)&&d.category.length?d.category.map(String):[T.other]});});
+    Explainer.home=home;
+    if(Explainer.mounted())return;
+    var last=get('explainer:last');
+    if(/^#\/./.test(location.hash)&&index.some(function(d){return d.id===last;}))open(last);else home();
+  },
+  registerDomain:function(id,course){data[id]=course;if(pending===id){pending=null;show(id);}},
+  open:open,home:home
+};
+});
+
 /* No subject-specific bootstrap: all content arrives as JSON. */
 (function(){
-var loader=Explainer.create('loader');
+var loader=Explainer.create('loader'),library=Explainer.create('library',{file:loader.file,report:loader.report});
 Explainer.openFile=loader.file;
 Explainer.loadURL=loader.url;
+Explainer.registerIndex=library.registerIndex;
+Explainer.registerDomain=library.registerDomain;
+Explainer.openDomain=library.open;
 loader.start();
 })();
+
 </script>
 </body>
 </html>

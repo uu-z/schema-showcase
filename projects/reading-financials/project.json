@@ -1,0 +1,11 @@
+{
+  "id": "reading-financials",
+  "title": "如何读财报",
+  "category": [
+    "经济与金融",
+    "会计"
+  ],
+  "lang": "zh",
+  "source": "../../skills/interactive-explainer/domains/reading-financials.json",
+  "sourceText": "source.md"
+}

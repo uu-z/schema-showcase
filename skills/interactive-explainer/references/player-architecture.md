@@ -43,3 +43,6 @@ Changing the shared player updates every project that uses that deployed base. P
 ## Iteration boundary
 
 Keep content in JSON, rendering in registered modules, and lifecycle in the kernel. Change the schema only for a genuinely reusable expression need, keep version-1 compatibility, synchronize both validators and documentation, and rebuild fixtures after player changes. Module separation is an extension boundary, not an unrestricted third-party plugin marketplace.
+## Local library and modules added for it
+
+`library` owns the domain index, category browsing, search and on-demand loading (`Explainer.registerIndex`, `Explainer.registerDomain`, `Explainer.openDomain`, `Explainer.home`). `expr` is the only evaluator for `calc`; `plot` draws the plane shared by `chart` and `calc`. A visual module returns either an HTML string or `{html, mount(el)}` when it needs event handlers, so interactive visuals stay inside their own module. New visual types are added as `visual:<type>` modules and listed in `build.py`; `ui` needs no change.

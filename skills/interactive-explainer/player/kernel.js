@@ -17,6 +17,7 @@ var kernel={
     dispose=kernel.create('ui',data);
     if(typeof document!=='undefined'&&typeof CustomEvent==='function')document.dispatchEvent(new CustomEvent('explainer:loaded',{detail:{id:data.meta.id}}));
   },
+  mounted:function(){return !!dispose;},
   destroy:function(){if(dispose)dispose();dispose=null;}
 };
 root.Explainer=kernel;

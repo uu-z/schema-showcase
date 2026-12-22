@@ -27,8 +27,12 @@ function url(source){
 function start(){
   var raw=document.getElementById('course-data').textContent.trim(),source=new URLSearchParams(location.search).get('course');
   if(raw.indexOf('__COURSE')!==0){try{mount(JSON.parse(raw),++serial);}catch(e){error(e);}}
-  else{document.getElementById('app').innerHTML='<div class="empty"><h1>Interactive Explainer</h1><p>加载知识 JSON / Load a knowledge JSON</p><button class="btn" id="open-course">加载 JSON / Load JSON</button></div>';document.getElementById('open-course').onclick=file;}
+  else{
+    document.getElementById('app').innerHTML='<div class="empty"><h1>Interactive Explainer</h1><p>加载知识 JSON / Load a knowledge JSON</p><button class="btn" id="open-course">加载 JSON / Load JSON</button></div>';document.getElementById('open-course').onclick=file;
+    /* A page opened from disk cannot list a folder, so the local library publishes its list as a script. */
+    var s=document.createElement('script');s.src='domains/index.js';s.onerror=function(){s.remove();};document.head.appendChild(s);
+  }
   if(source)url(source).catch(error);
 }
-return {file:file,url:url,start:start};
+return {file:file,url:url,start:start,report:error};
 });

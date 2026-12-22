@@ -1,0 +1,11 @@
+{
+  "id": "labor-contract",
+  "title": "劳动合同要点",
+  "category": [
+    "法律",
+    "劳动法"
+  ],
+  "lang": "zh",
+  "source": "../../skills/interactive-explainer/domains/labor-contract.json",
+  "sourceText": "source.md"
+}

@@ -20,6 +20,29 @@ Because the player is fixed and all variation lives in the JSON, courses stay co
 Your source → Agent translator → Knowledge JSON → Validator → Generic HTML player
 ```
 
+## The local library
+
+Everyone who installs the skill gets one folder, `~/explainer` (or `EXPLAINER_HOME`):
+
+```text
+~/explainer/
+  player.html        the shared base; open this
+  domains/
+    finance.json     one file per compiled domain (subfolders allowed)
+    index.js         generated list
+    finance.js       generated loadable copy
+```
+
+```bash
+python3 skills/interactive-explainer/scripts/library.py init          # create it with the starter domains
+python3 skills/interactive-explainer/scripts/library.py add my.json   # validate and add a domain
+python3 skills/interactive-explainer/scripts/library.py sync          # after dropping files into domains/
+```
+
+Double-click `player.html`: it lists every domain by category, searches them, and opens one without a reload. No server is needed. The starter set is 13 domains across finance, economics, accounting, law, history, biology, maths, software, AI, operations and product manuals; the finance course alone has 31 lessons and 220 steps. They exist to exercise the kernel, and each kernel feature (tables, formulas, slider models, timelines, flow diagrams, real-unit charts, glossary, sources, search, categories) was added because one of them needed it.
+
+To see the whole library in a browser from this repository: `python3 scripts/preview.py` and open http://localhost:8080.
+
 ## Monorepo: many projects, one evolving base
 
 ```text

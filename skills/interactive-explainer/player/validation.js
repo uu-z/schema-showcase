@@ -28,7 +28,48 @@ function check(value,s,path){
     });
   }
 }
+function inside(n,a){return n>=a.min&&n<=a.max;}
+function visual(v,p){
+  var ids=new Set(),i;
+  if(v.type==='chart'){
+    var xa=v.xAxis||{min:0,max:100},ya=v.yAxis||{min:0,max:100};
+    if(xa.min>=xa.max||ya.min>=ya.max)fail(p,'axis min must be below max');
+    v.lines.forEach(function(l){l.points.forEach(function(q){if(!inside(q[0],xa)||!inside(q[1],ya))fail(p,'chart point outside axis');});});
+    (v.points||[]).forEach(function(q){if(!inside(q.x,xa)||!inside(q.y,ya))fail(p,'chart marker outside axis');});
+    if(v.band&&(v.band.from>=v.band.to||!inside(v.band.from,xa)||!inside(v.band.to,xa)))fail(p,'invalid chart band');
+  }
+  if(v.type==='table'){
+    v.rows.forEach(function(r){if(r.length!==v.headers.length)fail(p,'table row width differs from headers');});
+    (v.highlight||[]).concat(v.total||[]).forEach(function(n){if(n>=v.rows.length)fail(p,'table row out of range');});
+  }
+  if(v.type==='timeline'){
+    if(v.current!==undefined&&v.current>=v.events.length)fail(p,'timeline current out of range');
+    if(v.events.every(function(e){return e.t!==undefined;}))for(i=1;i<v.events.length;i++)if(v.events[i].t<v.events[i-1].t)fail(p,'timeline events out of order');
+  }
+  if(v.type==='flow'){
+    var layer={},linked=new Set();
+    v.nodes.forEach(function(n){if(ids.has(n.id))fail(p,'duplicate flow node');ids.add(n.id);layer[n.id]=0;});
+    v.links.forEach(function(l){if(!ids.has(l.from)||!ids.has(l.to)||l.from===l.to)fail(p,'invalid flow link');linked.add(l.from);linked.add(l.to);});
+    if(linked.size!==ids.size)fail(p,'flow node without a link');
+    for(i=0;i<=v.nodes.length;i++)v.links.forEach(function(l){if(layer[l.to]<layer[l.from]+1){layer[l.to]=layer[l.from]+1;if(i===v.nodes.length)fail(p,'flow has a cycle');}});
+    (v.active||[]).forEach(function(id){if(!ids.has(id))fail(p,'unknown flow node');});
+  }
+  if(v.type==='calc'){
+    var names=[],env={},parse=Explainer.create('expr');
+    v.inputs.forEach(function(n){
+      if(names.indexOf(n.id)>=0)fail(p,'duplicate calc variable');names.push(n.id);
+      if(n.min>=n.max||n.value<n.min||n.value>n.max||(n.step!==undefined&&n.step<=0))fail(p,'invalid calc input range');env[n.id]=n.value;});
+    v.outputs.forEach(function(o){var r;try{r=parse(o.expr,names)(env);}catch(e){fail(p,e.message);}
+      if(!Number.isFinite(r))fail(p,'calc output is not a number at the default values');
+      if(o.id){if(names.indexOf(o.id)>=0)fail(p,'duplicate calc variable');names.push(o.id);env[o.id]=r;}});
+    if(v.curve){if(!v.inputs.some(function(n){return n.id===v.curve.x;}))fail(p,'curve x is not an input');
+      try{i=parse(v.curve.expr,names)(env);}catch(e){fail(p,e.message);}if(!Number.isFinite(i))fail(p,'calc curve is not a number at the default values');}
+  }
+}
 function meaning(data){
+  var sources=new Set(),terms=new Set();
+  (data.sources||[]).forEach(function(x){if(sources.has(x.id))fail('sources','duplicate source id');sources.add(x.id);});
+  (data.glossary||[]).forEach(function(g){if(terms.has(g.term))fail('glossary','duplicate term');terms.add(g.term);});
   var lessons=new Set(),heights={server:72,building:104,box:36,tile:8,wall:56,device:52,database:46,person:50,cloud:68,doc:46};
   data.modules.forEach(function(m,mi){m.lessons.forEach(function(l,li){
     var path='modules['+mi+'].lessons['+li+']',nodes=new Map();
@@ -53,9 +94,10 @@ function meaning(data){
     }
     l.steps.forEach(function(st,si){
       var p=path+'.steps['+si+']',v=st.visual;
+      (st.cite||[]).forEach(function(id){if(!sources.has(id))fail(p+'.cite','unknown source');});
+      if(v)visual(v,p+'.visual');
       if(!l.scene&&!v)fail(p,'step needs a visual');
       if(v&&v.type==='quiz'&&v.answer>=v.options.length)fail(p,'quiz answer outside options');
-      if(v&&v.type==='chart'&&v.band&&v.band.from>=v.band.to)fail(p,'invalid chart band');
       if(v||!l.scene)return;
       var shown=new Set(st.show||Array.from(nodes.keys()));
       ['show','focus','badges','marks'].forEach(function(k){

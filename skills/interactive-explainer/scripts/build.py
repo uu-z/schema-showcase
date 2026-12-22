@@ -6,7 +6,7 @@
 
 Standard library only. Exits 1 and lists every problem when the course is invalid.
 """
-import argparse, json, re, sys
+import argparse, json, math, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -19,9 +19,10 @@ def player_template(template, schema):
     tpl = Path(template).read_text(encoding="utf-8")
     if "__PLAYER_BUNDLE__" not in tpl:
         return tpl  # A previously bundled version-1 template remains usable.
-    order = ["kernel", "validation", "scene", "visual-cards", "visual-bars",
-             "visual-code", "visual-chart", "visual-quote", "visual-quiz",
-             "ui", "loader", "bootstrap"]
+    order = ["kernel", "expr", "validation", "scene", "plot", "visual-cards", "visual-bars",
+             "visual-code", "visual-chart", "visual-table", "visual-formula", "visual-calc",
+             "visual-timeline", "visual-flow", "visual-quote", "visual-quiz",
+             "ui", "loader", "library", "bootstrap"]
     bundle = "\n".join((ROOT / "player" / f"{name}.js").read_text(encoding="utf-8")
                        for name in order)
     contract = json.dumps(schema, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
@@ -89,6 +90,181 @@ def check_schema(v, s, root, path, errs):
                 check_schema(x, extra, root, f"{path}.{k}", errs)
 
 
+FUNCS = {"min": min, "max": max, "pow": pow, "ln": math.log, "exp": math.exp, "sqrt": math.sqrt,
+         "abs": abs, "round": lambda x: math.floor(x + 0.5)}
+TOKEN = re.compile(r"\s*(?:(\d+(?:\.\d+)?)|([A-Za-z_]\w*)|([-+*/^(),]))")
+
+
+def parse_expr(src, names):
+    """Parse a calc expression into a function of an environment dict. Same grammar as player/expr.js."""
+    src, toks, i = src.rstrip(), [], 0
+    while i < len(src):
+        m = TOKEN.match(src, i)
+        if not m:
+            raise ValueError(f'bad expression near "{src[i:i + 8]}"')
+        toks.append(("n", float(m.group(1))) if m.group(1) else ("id", m.group(2)) if m.group(2) else ("op", m.group(3)))
+        i = m.end()
+    pos = [0]
+
+    def peek(op):
+        return pos[0] < len(toks) and toks[pos[0]] == ("op", op)
+
+    def eat(op):
+        if not peek(op):
+            raise ValueError(f"expected {op}")
+        pos[0] += 1
+
+    def binary(nxt, ops):
+        def rule():
+            a = nxt()
+            while pos[0] < len(toks) and toks[pos[0]][0] == "op" and toks[pos[0]][1] in ops:
+                f = ops[toks[pos[0]][1]]
+                pos[0] += 1
+                b = nxt()
+                a = (lambda a, f, b: lambda e: f(a(e), b(e)))(a, f, b)
+            return a
+        return rule
+
+    def unary():
+        if peek("-"):
+            pos[0] += 1
+            a = unary()
+            return lambda e: -a(e)
+        return power()
+
+    def power():
+        a = atom()
+        if peek("^"):
+            pos[0] += 1
+            b = unary()
+            return lambda e: a(e) ** b(e)
+        return a
+
+    def atom():
+        if pos[0] >= len(toks):
+            raise ValueError("unexpected end of expression")
+        kind, val = toks[pos[0]]
+        pos[0] += 1
+        if kind == "n":
+            return lambda e: val
+        if kind == "id":
+            if peek("("):
+                if val not in FUNCS:
+                    raise ValueError(f"unknown function {val}")
+                pos[0] += 1
+                args = [expr()]
+                while peek(","):
+                    pos[0] += 1
+                    args.append(expr())
+                eat(")")
+                return lambda e: FUNCS[val](*[f(e) for f in args])
+            if val not in names:
+                raise ValueError(f"unknown variable {val}")
+            return lambda e: e[val]
+        if val == "(":
+            a = expr()
+            eat(")")
+            return a
+        raise ValueError(f"unexpected {val}")
+
+    term = binary(unary, {"*": lambda a, b: a * b, "/": lambda a, b: a / b})
+    expr = binary(term, {"+": lambda a, b: a + b, "-": lambda a, b: a - b})
+    f = expr()
+    if pos[0] < len(toks):
+        raise ValueError("unexpected token in expression")
+    return f
+
+
+def evaluate(src, names, env):
+    try:
+        r = parse_expr(src, names)(env)
+    except (ValueError, ZeroDivisionError, OverflowError) as e:
+        return None, str(e) or "cannot be computed at the default values"
+    if isinstance(r, complex) or not math.isfinite(r):
+        return None, "is not a number at the default values"
+    return r, None
+
+
+def check_visual(v, p, errs):
+    """Rules for one visual that the schema cannot express."""
+    t = v["type"]
+    if t == "chart":
+        xa, ya = v.get("xAxis", {"min": 0, "max": 100}), v.get("yAxis", {"min": 0, "max": 100})
+        if xa["min"] >= xa["max"] or ya["min"] >= ya["max"]:
+            errs.append(f"{p}: an axis needs min below max")
+            return
+        inside = lambda n, a: a["min"] <= n <= a["max"]
+        for i, l in enumerate(v["lines"]):
+            if any(not inside(q[0], xa) or not inside(q[1], ya) for q in l["points"]):
+                errs.append(f"{p}.lines[{i}]: a point lies outside the axis range (x {xa['min']}–{xa['max']}, y {ya['min']}–{ya['max']})")
+        for i, q in enumerate(v.get("points", [])):
+            if not inside(q["x"], xa) or not inside(q["y"], ya):
+                errs.append(f"{p}.points[{i}]: the marker lies outside the axis range")
+        b = v.get("band")
+        if b and (b["from"] >= b["to"] or not inside(b["from"], xa) or not inside(b["to"], xa)):
+            errs.append(f"{p}.band: 'from' must be smaller than 'to', both inside the x axis")
+    if t == "table":
+        for i, r in enumerate(v["rows"]):
+            if len(r) != len(v["headers"]):
+                errs.append(f"{p}.rows[{i}]: {len(r)} cells but {len(v['headers'])} headers")
+        for k in ("highlight", "total"):
+            if any(n >= len(v["rows"]) for n in v.get(k, [])):
+                errs.append(f"{p}.{k}: row number out of range (0–{len(v['rows']) - 1})")
+    if t == "timeline":
+        ev = v["events"]
+        if v.get("current", 0) >= len(ev):
+            errs.append(f"{p}.current: out of range (0–{len(ev) - 1})")
+        if all("t" in e for e in ev) and any(b["t"] < a["t"] for a, b in zip(ev, ev[1:])):
+            errs.append(f"{p}.events: 't' values must be in order")
+    if t == "flow":
+        ids = [n["id"] for n in v["nodes"]]
+        if len(set(ids)) != len(ids):
+            errs.append(f"{p}.nodes: duplicate ids")
+        bad = [l for l in v["links"] if l["from"] not in ids or l["to"] not in ids or l["from"] == l["to"]]
+        if bad:
+            errs.append(f"{p}.links: from/to must be two different node ids of this flow")
+            return
+        loose = set(ids) - {x for l in v["links"] for x in (l["from"], l["to"])}
+        if loose:
+            errs.append(f"{p}.nodes: {sorted(loose)} have no link")
+        layer = dict.fromkeys(ids, 0)
+        for i in range(len(ids) + 1):
+            for l in v["links"]:
+                if layer[l["to"]] < layer[l["from"]] + 1:
+                    layer[l["to"]] = layer[l["from"]] + 1
+                    if i == len(ids):
+                        errs.append(f"{p}.links: the flow has a cycle")
+                        return
+        for a in v.get("active", []):
+            if a not in ids:
+                errs.append(f"{p}.active: '{a}' is not a node of this flow")
+    if t == "calc":
+        names, env = [], {}
+        for i, n in enumerate(v["inputs"]):
+            if n["id"] in names:
+                errs.append(f"{p}.inputs[{i}].id: '{n['id']}' is used twice")
+            names.append(n["id"])
+            if n["min"] >= n["max"] or not n["min"] <= n["value"] <= n["max"] or n.get("step", 1) <= 0:
+                errs.append(f"{p}.inputs[{i}]: needs min < max, min <= value <= max and step > 0")
+            env[n["id"]] = n["value"]
+        for i, o in enumerate(v["outputs"]):
+            r, why = evaluate(o["expr"], names, env)
+            if why:
+                errs.append(f"{p}.outputs[{i}].expr: {why}")
+            if "id" in o:
+                if o["id"] in names:
+                    errs.append(f"{p}.outputs[{i}].id: '{o['id']}' is used twice")
+                names.append(o["id"])
+                env[o["id"]] = r if r is not None else 0
+        c = v.get("curve")
+        if c:
+            if c["x"] not in [n["id"] for n in v["inputs"]]:
+                errs.append(f"{p}.curve.x: '{c['x']}' is not an input id")
+            r, why = evaluate(c["expr"], names, env)
+            if why:
+                errs.append(f"{p}.curve.expr: {why}")
+
+
 def route(a, b, via):
     if via == "straight" or a["x"] == b["x"] or a["y"] == b["y"]:
         return [(a["x"], a["y"]), (b["x"], b["y"])]
@@ -99,6 +275,12 @@ def route(a, b, via):
 def check_meaning(course, errs, warns):
     """Rules the schema cannot express: references, layout collisions, visuals."""
     seen = set()
+    sources = [x["id"] for x in course.get("sources", [])]
+    if len(set(sources)) != len(sources):
+        errs.append("sources: duplicate ids")
+    terms = [g["term"] for g in course.get("glossary", [])]
+    if len(set(terms)) != len(terms):
+        errs.append("glossary: duplicate terms")
     for mi, m in enumerate(course["modules"]):
         for li, l in enumerate(m["lessons"]):
             lp = f"modules[{mi}].lessons[{li}]"
@@ -147,8 +329,11 @@ def check_meaning(course, errs, warns):
                     errs.append(f"{sp}: the lesson has no scene, so this step needs a 'visual'")
                 if v and v["type"] == "quiz" and v["answer"] >= len(v["options"]):
                     errs.append(f"{sp}.visual.answer: {v['answer']} is out of range (0–{len(v['options']) - 1})")
-                if v and v["type"] == "chart" and "band" in v and v["band"]["from"] >= v["band"]["to"]:
-                    errs.append(f"{sp}.visual.band: 'from' must be smaller than 'to'")
+                if v:
+                    check_visual(v, f"{sp}.visual", errs)
+                for cid in st.get("cite", []):
+                    if cid not in sources:
+                        errs.append(f"{sp}.cite: '{cid}' is not in the course sources")
                 if v and v["type"] == "code" and v["code"].count("\n") > 17:
                     warns.append(f"{sp}.visual.code: more than 18 lines will scroll")
                 scene_keys = [k for k in ("show", "focus", "flows", "badges", "marks") if k in st]
@@ -171,6 +356,15 @@ def check_meaning(course, errs, warns):
                             warns.append(f"{sp}.flows[{i}]: no edge between '{a}' and '{b}'; the token will fly in a straight line")
             if not any_teach:
                 warns.append(f"{lp}: no step has 'teaches', so the takeaways box stays hidden")
+
+
+def validate(course, schema):
+    """Return (errors, warnings) for a parsed course."""
+    errs, warns = [], []
+    check_schema(course, schema, schema, "course", errs)
+    if not errs:
+        check_meaning(course, errs, warns)
+    return errs, warns
 
 
 def main():

@@ -1,0 +1,11 @@
+{
+  "id": "immune-response",
+  "title": "免疫系统如何应答",
+  "category": [
+    "自然科学",
+    "生物"
+  ],
+  "lang": "zh",
+  "source": "../../skills/interactive-explainer/domains/immune-response.json",
+  "sourceText": "source.md"
+}

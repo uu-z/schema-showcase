@@ -1,4 +1,18 @@
 {
   "version": 1,
-  "projects": ["projects/economics/project.json", "projects/networking/project.json"]
+  "projects": [
+    "projects/bayes-theorem/project.json",
+    "projects/coffee-machine/project.json",
+    "projects/economics-101/project.json",
+    "projects/finance/project.json",
+    "projects/git-internals/project.json",
+    "projects/immune-response/project.json",
+    "projects/incident-postmortem/project.json",
+    "projects/labor-contract/project.json",
+    "projects/onboarding-sop/project.json",
+    "projects/reading-financials/project.json",
+    "projects/silk-road/project.json",
+    "projects/transformer/project.json",
+    "projects/url-to-page/project.json"
+  ]
 }

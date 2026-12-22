@@ -81,3 +81,21 @@ Dynamic documents pass schema and semantic validation before replacing the activ
 The microkernel provides `define(name, factory)`, `create(name, context)`, `mount(data)` and `destroy()`. Scene, interface, validation, loader and each built-in visual are separately registered trusted modules. Registration is a developer extension point, not permission for a JSON document to execute code or load plugins. Adding a protocol capability still requires synchronized schema, Python/runtime validators, rendering and documentation updates.
 
 The monorepo exposes these sources under `packages/`, and `workspace.json` lists `projects/*/project.json` configurations. A workspace build emits one shared player, one JSON per project and a `projects.json` index; embedded offline copies are optional. Player improvements apply to all projects on their next shared-player deployment or offline rebuild, without changing project JSON.
+
+## Additions within version 1
+
+All optional; a course that uses none of them is unchanged.
+
+- `meta.category`: 1-3 strings, broad to narrow. The library groups domains by it.
+- `glossary`: `[{term, def}]`, unique terms. The player makes the first mention in each body paragraph tappable.
+- `sources`: `[{id, title, url?}]`, unique ids; `step.cite` lists source ids and must resolve.
+- `chart`: `xAxis`/`yAxis` `{min, max, ticks?, unit?}` switch the plane from 0-100 to real values with labelled ticks; every coordinate must lie inside the axis range. A line may set `style` to `line`, `area` or `bars`. A zero line is drawn when the y range spans zero.
+- `table`: `headers`, `rows` (each row as wide as the headers), `highlight` and `total` row numbers in range.
+- `formula`: `formula`, `vars`, `example`, `result`. `^x`, `^(…)`, `_x`, `_(…)` render as superscript and subscript.
+- `calc`: `inputs` (unique ids, `min < max`, value in range, `step > 0`), `outputs` (expression, optional `id` reusable by later outputs), optional `curve` (`x` names an input). Expressions are parsed by `player/expr.js` and `build.py` with the same grammar: numbers, declared names, `+ - * / ^`, unary minus, parentheses and `min max pow ln exp sqrt abs round`. Every expression must evaluate to a finite number at the default input values. There is no access to JavaScript.
+- `timeline`: `events` `[{date, title, text?, tone?, t?}]`; when every event has `t`, values must not decrease. `current` must be in range.
+- `flow`: `nodes`, `links`, optional `active`. Ids are unique, links join two different existing nodes, every node has a link, and the graph has no cycle.
+
+## Local library
+
+A library is a folder with `player.html` and `domains/`. Each domain is `domains/**/<meta.id>.json`; ids are unique across the folder. `library.py sync` validates every JSON and writes, next to each valid one, `<id>.js` containing `Explainer.registerDomain(id, course)`, plus `domains/index.js` containing `Explainer.registerIndex([{id, title, description, icon, lang, category, lessons, steps, file}])`. A domain without `meta.category` takes its category from the subfolders it is filed under. The player loads `domains/index.js` with a script tag (a page opened from disk can neither list a folder nor fetch local JSON), shows the index by category with search, and loads a domain's script only when it is opened. Domain data is validated again by the player before it is mounted. The JSON files are the source of truth; the `.js` files are disposable.
