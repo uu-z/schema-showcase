@@ -9,9 +9,9 @@ Compile content into a course JSON (`assets/course.schema.json`), then build it 
 
 ## Workflow
 
-1. Copy this skill's folder to `/tmp/explainer` (scripts are not runnable in place).
-2. Read the whole source. Write `/tmp/explainer/course.json` following the authoring rules below. `assets/example.course.json` is a complete working course to imitate; `assets/course.schema.json` is the contract, with a description on every field.
-3. Build: `python3 /tmp/explainer/scripts/build.py /tmp/explainer/course.json -o /tmp/explainer/out.html`. It validates first and lists every problem with its path (`modules[0].lessons[1].steps[3].focus: ...`). Fix the JSON and rerun until it prints `valid`. Read warnings too.
+1. Work in a scratch folder, `WORK` (for example `/tmp/explainer`). Run the script from this skill's folder; if that folder is read-only or scripts cannot run in place, copy the whole skill folder into `WORK` first.
+2. Read the whole source. Write `WORK/course.json` following the authoring rules below. `assets/example.course.json` is a complete working course to imitate; `assets/course.schema.json` is the contract, with a description on every field.
+3. Build: `python3 scripts/build.py WORK/course.json -o WORK/out.html` (Python 3, standard library only). It validates first and lists every problem with its path (`modules[0].lessons[1].steps[3].focus: ...`). Fix the JSON and rerun until it prints `valid`. Read warnings too.
 4. Look at it: open `out.html` in a browser, step through at least one scene lesson and screenshot it. The validator catches broken references and collisions, not a diagram that fails to tell the story.
 5. Deliver `out.html` and `course.json` as files, named after the course id. The HTML works offline from a double-click.
 
@@ -22,7 +22,7 @@ Structure: course > modules (chapters) > lessons (one question each) > steps (on
 - **Scale to the source.** A short article is 1 module with 1-3 lessons. Only a book-sized source needs many modules. Do not pad.
 - **A lesson answers one question** in 5-9 steps, ordered as a story: a concrete starting situation, the mechanism one move at a time, what goes wrong or why it matters, a recap. Open with a specific scenario and named actors, not a definition.
 - **A step is one idea**: 1-2 short paragraphs (under ~60 words total), and something must visibly change on the stage from the previous step. If nothing would change, merge the steps.
-- **Stay faithful.** Every claim and number comes from the source. Do not invent statistics to fill a chart; drop the chart instead.
+- **Stay faithful.** Every claim and number comes from the source. Do not invent statistics to fill a chart; drop the chart instead. When there is no source document, teach with small scenarios that are plainly examples and quote no real-world figures.
 - Write all text in the source's language (or the one the user asks for) and set `meta.lang`. `short` labels are 1-2 words.
 - Give 3-5 steps per lesson a `teaches` line - the takeaways the reader ticks off.
 
@@ -44,6 +44,7 @@ For ideas that are not spatial, give a step a `visual` instead (it replaces the 
 | --- | --- |
 | `cards` | 2-6 parallel items: options, parts, pros and cons |
 | `bars` | comparing real quantities from the source |
+| `chart` | curves and trends on a 0-100 plane: lines, a marked point, a shaded gap |
 | `code` | a short command, config or data sample, with highlighted lines |
 | `quote` | the single sentence to remember |
 | `quiz` | one multiple-choice check, usually the last step |

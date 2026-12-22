@@ -132,6 +132,8 @@ def check_meaning(course, errs, warns):
                     errs.append(f"{sp}: the lesson has no scene, so this step needs a 'visual'")
                 if v and v["type"] == "quiz" and v["answer"] >= len(v["options"]):
                     errs.append(f"{sp}.visual.answer: {v['answer']} is out of range (0–{len(v['options']) - 1})")
+                if v and v["type"] == "chart" and "band" in v and v["band"]["from"] >= v["band"]["to"]:
+                    errs.append(f"{sp}.visual.band: 'from' must be smaller than 'to'")
                 if v and v["type"] == "code" and v["code"].count("\n") > 17:
                     warns.append(f"{sp}.visual.code: more than 18 lines will scroll")
                 scene_keys = [k for k in ("show", "focus", "flows", "badges", "marks") if k in st]
